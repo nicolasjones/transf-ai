@@ -1,0 +1,22 @@
+# requirements-dev.txt — Solo para desarrollo y CI
+
+# ─── Testing ──────────────────────────────────────────────────────────────────
+pytest==8.3.3
+pytest-asyncio==0.24.0
+pytest-cov==6.0.0
+pytest-mock==3.14.0
+
+# ─── Validación del spec OpenAPI ─────────────────────────────────────────────
+openapi-spec-validator==0.7.1
+pyyaml==6.0.2
+
+# ─── Linting y formatting ────────────────────────────────────────────────────
+ruff==0.7.0               # Linter + formatter (reemplaza flake8 + black + isort)
+mypy==1.12.0
+
+# ─── Security audit ───────────────────────────────────────────────────────────
+pip-audit==2.7.3
+
+# ─── Stubs de tipos ───────────────────────────────────────────────────────────
+types-pyyaml
+types-redis

@@ -1,0 +1,1261 @@
+openapi: 3.1.0
+
+info:
+  title: Transf-AI API
+  version: 1.0.0
+  description: |
+    API de diagnóstico empresarial impulsada por IA.
+    
+    ## Spec-driven development
+    Este archivo es la fuente de verdad. El backend lo implementa,
+    el frontend consume los tipos generados, los tests lo verifican.
+    
+    ## Autenticación
+    Todos los endpoints requieren JWT Bearer token excepto /auth/*.
+    El token se obtiene via POST /auth/login o POST /auth/google.
+    
+    ## Rate limiting
+    Los límites se incluyen en los headers de cada respuesta:
+    X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset
+    
+    ## Async pipeline
+    POST /projects/{id}/run inicia el pipeline y devuelve job_id.
+    El progreso se sigue via WebSocket en /ws/jobs/{job_id}.
+    
+  contact:
+    name: Transf-AI
+  license:
+    name: Privado
+
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Desarrollo local
+  - url: https://api.tu-dominio.com/api/v1
+    description: Producción (VPS Hostinger)
+
+# ─── SEGURIDAD GLOBAL ────────────────────────────────────────────────────────
+security:
+  - BearerAuth: []
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  # ─── SCHEMAS REUTILIZABLES ──────────────────────────────────────────────────
+  schemas:
+
+    # ── Errores ──────────────────────────────────────────────────────────────
+    ErrorResponse:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          example: "PROJECT_NOT_FOUND"
+        message:
+          type: string
+          example: "El proyecto solicitado no existe o no tenés acceso."
+        details:
+          type: object
+          additionalProperties: true
+
+    ValidationError:
+      type: object
+      required: [code, message, fields]
+      properties:
+        code:
+          type: string
+          example: "VALIDATION_ERROR"
+        message:
+          type: string
+        fields:
+          type: array
+          items:
+            type: object
+            properties:
+              field: { type: string }
+              message: { type: string }
+
+    # ── Auth ─────────────────────────────────────────────────────────────────
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: "diego@consultora.com"
+        password:
+          type: string
+          minLength: 8
+          example: "contraseña_segura"
+
+    AuthResponse:
+      type: object
+      required: [access_token, token_type, user]
+      properties:
+        access_token:
+          type: string
+          example: "eyJhbGciOiJIUzI1NiJ9..."
+        token_type:
+          type: string
+          example: "bearer"
+        expires_in:
+          type: integer
+          description: Segundos hasta expiración
+          example: 86400
+        user:
+          $ref: "#/components/schemas/User"
+
+    GoogleAuthRequest:
+      type: object
+      required: [id_token]
+      properties:
+        id_token:
+          type: string
+          description: Token de Google OAuth
+
+    User:
+      type: object
+      required: [id, email, name]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+        avatar_url:
+          type: string
+          format: uri
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+
+    # ── Proyectos ─────────────────────────────────────────────────────────────
+    IndustriaEnum:
+      type: string
+      enum:
+        - distribucion_logistica
+        - manufactura_industria
+        - retail_comercio
+        - servicios_financieros_fintech
+        - agro_agroindustria
+        - salud_clinicas_farma
+        - construccion_real_estate
+        - servicios_profesionales
+        - otro
+
+    ProyectoEstado:
+      type: string
+      enum:
+        - borrador
+        - en_diagnostico
+        - pipeline_corriendo
+        - completado
+        - archivado
+
+    CreateProyectoRequest:
+      type: object
+      required: [nombre_cliente, industria, objetivo]
+      properties:
+        nombre_cliente:
+          type: string
+          minLength: 2
+          maxLength: 100
+          example: "Frigolar SA"
+        industria:
+          $ref: "#/components/schemas/IndustriaEnum"
+        tamano:
+          type: string
+          nullable: true
+          example: "Mediana empresa, ~80 empleados"
+        objetivo:
+          type: string
+          maxLength: 500
+          example: "Identificar oportunidades de automatización y mejora de procesos"
+        restricciones:
+          type: array
+          items: { type: string }
+          default: []
+          example: ["No reemplazar el ERP en el corto plazo"]
+        prioridades:
+          type: array
+          items: { type: string }
+          default: []
+        areas_pendientes:
+          type: array
+          items: { type: string }
+          default: []
+          example: ["Ventas", "Logística", "Administración"]
+
+    Proyecto:
+      allOf:
+        - $ref: "#/components/schemas/CreateProyectoRequest"
+        - type: object
+          required: [id, estado, created_at, updated_at]
+          properties:
+            id:
+              type: string
+              format: uuid
+            estado:
+              $ref: "#/components/schemas/ProyectoEstado"
+            areas_entrevistadas:
+              type: array
+              items: { type: string }
+              default: []
+            transcripciones_count:
+              type: integer
+              default: 0
+            ultimo_pipeline_at:
+              type: string
+              format: date-time
+              nullable: true
+            created_at:
+              type: string
+              format: date-time
+            updated_at:
+              type: string
+              format: date-time
+
+    ProyectoList:
+      type: object
+      required: [items, total, page, page_size]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Proyecto" }
+        total: { type: integer }
+        page: { type: integer }
+        page_size: { type: integer }
+
+    # ── Transcripciones ───────────────────────────────────────────────────────
+    IngestTranscripcionRequest:
+      type: object
+      required: [contenido]
+      properties:
+        contenido:
+          type: string
+          minLength: 100
+          description: Texto de la transcripción
+        area:
+          type: string
+          nullable: true
+          example: "Ventas"
+        fecha_reunion:
+          type: string
+          format: date
+          nullable: true
+        participantes:
+          type: array
+          items: { type: string }
+          default: []
+          example: ["Adrián (Gerente Comercial)", "Laura (Administración)"]
+
+    Transcripcion:
+      type: object
+      required: [id, proyecto_id, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        proyecto_id:
+          type: string
+          format: uuid
+        area:
+          type: string
+          nullable: true
+        fecha_reunion:
+          type: string
+          format: date
+          nullable: true
+        participantes:
+          type: array
+          items: { type: string }
+        word_count:
+          type: integer
+        embeddings_indexados:
+          type: boolean
+          default: false
+        created_at:
+          type: string
+          format: date-time
+
+    # ── Pipeline ──────────────────────────────────────────────────────────────
+    RunPipelineRequest:
+      type: object
+      properties:
+        transcripcion_ids:
+          type: array
+          items: { type: string, format: uuid }
+          description: Si está vacío, usa todas las transcripciones del proyecto
+          default: []
+        agentes:
+          type: array
+          items:
+            type: string
+            enum:
+              - dolores
+              - sistemas
+              - stakeholders
+              - cuestionario
+              - iniciativas
+              - gaps
+              - validador
+              - orquestador
+              - artefactos
+              - madurez
+              - export
+          description: Si está vacío, corre el pipeline completo
+          default: []
+
+    JobEstado:
+      type: string
+      enum:
+        - encolado
+        - corriendo
+        - completado
+        - fallido
+        - cancelado
+
+    JobResponse:
+      type: object
+      required: [job_id, estado, created_at]
+      properties:
+        job_id:
+          type: string
+          format: uuid
+        proyecto_id:
+          type: string
+          format: uuid
+        estado:
+          $ref: "#/components/schemas/JobEstado"
+        fase_actual:
+          type: string
+          nullable: true
+          example: "Analizando dolores y fricciones..."
+        progreso:
+          type: integer
+          minimum: 0
+          maximum: 100
+          example: 45
+        agentes_completados:
+          type: array
+          items: { type: string }
+          default: []
+        error_message:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+        tokens_consumidos:
+          type: integer
+          nullable: true
+          description: Total de tokens LLM usados en este job
+
+    # ── Diagnóstico (outputs del pipeline) ───────────────────────────────────
+    NivelConfianza:
+      type: string
+      enum: [Confirmado, Probable, Inferido, Especulativo, Contradictorio]
+
+    Severidad:
+      type: string
+      enum: [Alta, Media, Baja]
+
+    Cuadrante:
+      type: string
+      enum: [Persona, Proceso, Tecnología, Datos]
+
+    Dolor:
+      type: object
+      required: [id, descripcion, cuadrante, area, severidad, confianza, cita_textual]
+      properties:
+        id: { type: string, example: "D001" }
+        descripcion: { type: string }
+        cuadrante: { $ref: "#/components/schemas/Cuadrante" }
+        area: { type: string }
+        severidad: { $ref: "#/components/schemas/Severidad" }
+        confianza: { $ref: "#/components/schemas/NivelConfianza" }
+        frecuencia_en_transcripcion: { type: integer, default: 1 }
+        quien_lo_menciono:
+          type: array
+          items: { type: string }
+        cita_textual: { type: string }
+        timestamp_aproximado: { type: string, nullable: true }
+        sistemas_involucrados:
+          type: array
+          items: { type: string }
+        workaround_actual: { type: string, nullable: true }
+
+    Sistema:
+      type: object
+      required: [id, nombre, tipo, area_principal, confianza, cita_evidencia]
+      properties:
+        id: { type: string }
+        nombre: { type: string }
+        tipo: { type: string }
+        area_principal: { type: string }
+        areas_que_lo_usan:
+          type: array
+          items: { type: string }
+        limitaciones_mencionadas:
+          type: array
+          items: { type: string }
+        dependencia_persona:
+          nullable: true
+          type: object
+          properties:
+            nombre: { type: string }
+            rol: { type: string }
+            riesgo: { type: string }
+        confianza: { $ref: "#/components/schemas/NivelConfianza" }
+        cita_evidencia: { type: string }
+
+    Stakeholder:
+      type: object
+      required: [nombre, rol_declarado, disposicion_al_cambio, recomendacion_change_mgmt]
+      properties:
+        nombre: { type: string }
+        rol_declarado: { type: string }
+        rol_real_estimado: { type: string, nullable: true }
+        disposicion_al_cambio:
+          type: string
+          enum: [Alta, Media, Baja]
+        confianza_en_disposicion: { $ref: "#/components/schemas/NivelConfianza" }
+        nivel_frustracion_actual: { $ref: "#/components/schemas/Severidad" }
+        señales_detectadas:
+          type: array
+          items: { type: string }
+        temas_sensibles:
+          type: array
+          items: { type: string }
+        influencia_sobre:
+          type: array
+          items: { type: string }
+        cita_reveladora: { type: string, nullable: true }
+        recomendacion_change_mgmt: { type: string }
+
+    Iniciativa:
+      type: object
+      required: [id, nombre, dolor_que_resuelve, tipo_solucion, impacto_estimado, es_quick_win]
+      properties:
+        id: { type: string }
+        nombre: { type: string }
+        dolor_que_resuelve: { type: string }
+        descripcion_ejecutiva: { type: string }
+        tipo_solucion:
+          type: string
+          enum: [RPA, "Integración/API", "Desarrollo a medida", "Plataforma SaaS", "Power BI / Reporting", "Change Management"]
+        impacto_estimado:
+          type: object
+          properties:
+            area: { type: string }
+            descripcion: { type: string }
+            nivel: { $ref: "#/components/schemas/Severidad" }
+        complejidad: { $ref: "#/components/schemas/Severidad" }
+        es_quick_win: { type: boolean }
+        prerequisitos:
+          type: array
+          items: { type: string }
+        riesgos:
+          type: array
+          items: { type: string }
+        esfuerzo_estimado: { type: string, nullable: true }
+        confianza: { $ref: "#/components/schemas/NivelConfianza" }
+
+    MadurezDimension:
+      type: object
+      required: [nombre, nivel_actual, nivel_objetivo, justificacion]
+      properties:
+        nombre:
+          type: string
+          enum: [Procesos, Tecnología, Datos, Personas, "Cultura digital"]
+        nivel_actual:
+          type: number
+          minimum: 1
+          maximum: 5
+        nivel_objetivo:
+          type: number
+          minimum: 1
+          maximum: 5
+        justificacion: { type: string }
+        evidencias:
+          type: array
+          items: { type: string }
+
+    DiagnosticoCompleto:
+      type: object
+      required: [proyecto_id, job_id]
+      properties:
+        proyecto_id: { type: string, format: uuid }
+        job_id: { type: string, format: uuid }
+        dolores:
+          type: array
+          items: { $ref: "#/components/schemas/Dolor" }
+        sistemas:
+          type: array
+          items: { $ref: "#/components/schemas/Sistema" }
+        stakeholders:
+          type: array
+          items: { $ref: "#/components/schemas/Stakeholder" }
+        iniciativas:
+          type: array
+          items: { $ref: "#/components/schemas/Iniciativa" }
+        gaps_criticos:
+          type: array
+          items:
+            type: object
+            properties:
+              descripcion: { type: string }
+              urgencia: { $ref: "#/components/schemas/Severidad" }
+              pregunta_sugerida: { type: string }
+        madurez:
+          type: array
+          items: { $ref: "#/components/schemas/MadurezDimension" }
+        resumen_ejecutivo:
+          type: object
+          properties:
+            situacion_actual: { type: string }
+            patrones_detectados: { type: string }
+            oportunidades_priorizadas: { type: string }
+            proximos_pasos: { type: string }
+        decisiones_pendientes:
+          type: array
+          items:
+            type: object
+            properties:
+              decision: { type: string }
+              contexto: { type: string }
+              opciones:
+                type: array
+                items: { type: string }
+        confianza_resumen:
+          type: object
+          properties:
+            confirmados: { type: integer }
+            probables: { type: integer }
+            inferidos: { type: integer }
+            flags_pendientes: { type: integer }
+        generated_at:
+          type: string
+          format: date-time
+
+    # ── Cuestionario ──────────────────────────────────────────────────────────
+    Pregunta:
+      type: object
+      required: [id, texto, area, fuente]
+      properties:
+        id: { type: string, format: uuid }
+        texto: { type: string }
+        area: { type: string, nullable: true }
+        cuadrante: { $ref: "#/components/schemas/Cuadrante" }
+        fuente:
+          type: string
+          enum: [usuario, ia, biblioteca_industria]
+        prioridad: { $ref: "#/components/schemas/Severidad" }
+        respondida: { type: boolean, default: false }
+        respuesta_extraida: { type: string, nullable: true }
+        cita_textual: { type: string, nullable: true }
+        confianza_respuesta: { $ref: "#/components/schemas/NivelConfianza" }
+
+    CreatePreguntaRequest:
+      type: object
+      required: [texto]
+      properties:
+        texto: { type: string, minLength: 10 }
+        area: { type: string, nullable: true }
+        cuadrante: { $ref: "#/components/schemas/Cuadrante" }
+        prioridad: { $ref: "#/components/schemas/Severidad" }
+
+    # ── Export ────────────────────────────────────────────────────────────────
+    ExportFormato:
+      type: string
+      enum: [pdf, pptx, docx]
+
+    ExportArtefacto:
+      type: string
+      enum:
+        - estrategia_diagnostico
+        - matriz_stakeholders
+        - matriz_impacto
+        - mapa_asis
+        - plan_change_management
+        - cronograma
+        - propuesta_comercial
+        - encuesta_madurez
+        - informe_ejecutivo
+        - diagrama_madurez
+
+    ExportRequest:
+      type: object
+      required: [artefacto, formato]
+      properties:
+        artefacto: { $ref: "#/components/schemas/ExportArtefacto" }
+        formato: { $ref: "#/components/schemas/ExportFormato" }
+        destinatario:
+          type: string
+          enum: [directorio, gerencia, ti, consultor]
+          default: directorio
+          description: Calibra el nivel de detalle y el lenguaje
+
+    # ── RAG / Chat ────────────────────────────────────────────────────────────
+    ChatRequest:
+      type: object
+      required: [mensaje]
+      properties:
+        mensaje:
+          type: string
+          minLength: 3
+          maxLength: 1000
+          example: "¿Qué dijo Adrián sobre el stock?"
+        transcripcion_ids:
+          type: array
+          items: { type: string, format: uuid }
+          description: Limitar búsqueda a transcripciones específicas
+          default: []
+
+    ChatResponse:
+      type: object
+      required: [respuesta, fuentes]
+      properties:
+        respuesta: { type: string }
+        fuentes:
+          type: array
+          items:
+            type: object
+            properties:
+              transcripcion_id: { type: string, format: uuid }
+              fragmento: { type: string }
+              relevancia: { type: number, minimum: 0, maximum: 1 }
+        tokens_usados: { type: integer }
+
+  # ── PARÁMETROS COMUNES ──────────────────────────────────────────────────────
+  parameters:
+    ProyectoId:
+      name: proyecto_id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    JobId:
+      name: job_id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    PageParam:
+      name: page
+      in: query
+      schema: { type: integer, default: 1, minimum: 1 }
+    PageSizeParam:
+      name: page_size
+      in: query
+      schema: { type: integer, default: 20, minimum: 1, maximum: 100 }
+
+  # ── RESPUESTAS COMUNES ──────────────────────────────────────────────────────
+  responses:
+    Unauthorized:
+      description: Token inválido o expirado
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+          example:
+            code: "UNAUTHORIZED"
+            message: "Token inválido o expirado."
+
+    Forbidden:
+      description: Sin permiso para acceder a este recurso
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+          example:
+            code: "FORBIDDEN"
+            message: "No tenés permiso para acceder a este proyecto."
+
+    NotFound:
+      description: Recurso no encontrado
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+    RateLimited:
+      description: Rate limit alcanzado
+      headers:
+        Retry-After:
+          schema: { type: integer }
+          description: Segundos hasta que se resetea el límite
+        X-RateLimit-Limit:
+          schema: { type: integer }
+        X-RateLimit-Remaining:
+          schema: { type: integer }
+        X-RateLimit-Reset:
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+          example:
+            code: "RATE_LIMIT_EXCEEDED"
+            message: "Límite de requests alcanzado. Reintentá en 60 segundos."
+
+    ValidationFailed:
+      description: Error de validación en el body
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ValidationError" }
+
+    InternalError:
+      description: Error interno del servidor
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+          example:
+            code: "INTERNAL_ERROR"
+            message: "Error interno. El equipo fue notificado automáticamente."
+
+# ─── PATHS ───────────────────────────────────────────────────────────────────
+paths:
+
+  # ── AUTH ──────────────────────────────────────────────────────────────────
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Login con email y contraseña
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginRequest" }
+            example:
+              email: "diego@consultora.com"
+              password: "mi_contraseña"
+      responses:
+        "200":
+          description: Login exitoso
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "401":
+          description: Credenciales inválidas
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+              example:
+                code: "INVALID_CREDENTIALS"
+                message: "Email o contraseña incorrectos."
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+
+  /auth/google:
+    post:
+      tags: [Auth]
+      summary: Login con Google OAuth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GoogleAuthRequest" }
+      responses:
+        "200":
+          description: Login exitoso
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Datos del usuario autenticado
+      responses:
+        "200":
+          description: Usuario actual
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Invalida el token actual
+      responses:
+        "204":
+          description: Logout exitoso
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  # ── PROYECTOS ─────────────────────────────────────────────────────────────
+  /projects:
+    get:
+      tags: [Proyectos]
+      summary: Listar proyectos del usuario
+      parameters:
+        - $ref: "#/components/parameters/PageParam"
+        - $ref: "#/components/parameters/PageSizeParam"
+        - name: estado
+          in: query
+          schema: { $ref: "#/components/schemas/ProyectoEstado" }
+        - name: industria
+          in: query
+          schema: { $ref: "#/components/schemas/IndustriaEnum" }
+      responses:
+        "200":
+          description: Lista de proyectos
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProyectoList" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+    post:
+      tags: [Proyectos]
+      summary: Crear nuevo proyecto
+      x-rate-limit: "20/hour"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateProyectoRequest" }
+            example:
+              nombre_cliente: "Frigolar SA"
+              industria: "distribucion_logistica"
+              objetivo: "Identificar oportunidades de automatización"
+              restricciones: ["No reemplazar Bejerman en el corto plazo"]
+              areas_pendientes: ["Ventas", "Logística", "Administración"]
+      responses:
+        "201":
+          description: Proyecto creado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Proyecto" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /projects/{proyecto_id}:
+    parameters:
+      - $ref: "#/components/parameters/ProyectoId"
+    get:
+      tags: [Proyectos]
+      summary: Obtener proyecto por ID
+      responses:
+        "200":
+          description: Proyecto
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Proyecto" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+    patch:
+      tags: [Proyectos]
+      summary: Actualizar proyecto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateProyectoRequest" }
+      responses:
+        "200":
+          description: Proyecto actualizado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Proyecto" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+    delete:
+      tags: [Proyectos]
+      summary: Archivar proyecto (soft delete)
+      responses:
+        "204":
+          description: Proyecto archivado
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  # ── TRANSCRIPCIONES ───────────────────────────────────────────────────────
+  /projects/{proyecto_id}/transcriptions:
+    parameters:
+      - $ref: "#/components/parameters/ProyectoId"
+
+    get:
+      tags: [Transcripciones]
+      summary: Listar transcripciones del proyecto
+      responses:
+        "200":
+          description: Lista de transcripciones
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Transcripcion" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+    post:
+      tags: [Transcripciones]
+      summary: Ingestar nueva transcripción
+      description: |
+        Guarda la transcripción, la indexa en el vector store, y la asocia al proyecto.
+        Operación sincrónica — el indexado de embeddings ocurre en background.
+      x-rate-limit: "10/hour"
+      parameters:
+        - $ref: "#/components/parameters/ProyectoId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/IngestTranscripcionRequest" }
+      responses:
+        "201":
+          description: Transcripción guardada e indexada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Transcripcion" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  # ── PIPELINE ──────────────────────────────────────────────────────────────
+  /projects/{proyecto_id}/run:
+    parameters:
+      - $ref: "#/components/parameters/ProyectoId"
+    post:
+      tags: [Pipeline]
+      summary: Iniciar el pipeline de diagnóstico
+      description: |
+        Encola el pipeline y devuelve job_id inmediatamente.
+        El progreso se sigue via WebSocket: ws://api.dominio.com/ws/jobs/{job_id}
+        
+        Rate limit estricto: 5 ejecuciones por proyecto por hora.
+        Cada ejecución consume tokens LLM — se registra en tokens_consumidos del job.
+      x-rate-limit: "5/hour per project"
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RunPipelineRequest" }
+            example:
+              transcripcion_ids: []
+              agentes: []
+      responses:
+        "202":
+          description: Pipeline encolado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/JobResponse" }
+              example:
+                job_id: "550e8400-e29b-41d4-a716-446655440000"
+                proyecto_id: "proyecto-uuid"
+                estado: "encolado"
+                progreso: 0
+                created_at: "2026-03-25T10:00:00Z"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: Ya hay un pipeline corriendo para este proyecto
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+              example:
+                code: "PIPELINE_ALREADY_RUNNING"
+                message: "Ya hay un pipeline en ejecución para este proyecto."
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /jobs/{job_id}:
+    parameters:
+      - $ref: "#/components/parameters/JobId"
+    get:
+      tags: [Pipeline]
+      summary: Estado de un job
+      responses:
+        "200":
+          description: Estado del job
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/JobResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  # ── DIAGNÓSTICO ───────────────────────────────────────────────────────────
+  /projects/{proyecto_id}/diagnosis:
+    parameters:
+      - $ref: "#/components/parameters/ProyectoId"
+    get:
+      tags: [Diagnóstico]
+      summary: Obtener diagnóstico completo del proyecto
+      description: Devuelve el último diagnóstico completado para el proyecto.
+      responses:
+        "200":
+          description: Diagnóstico completo
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DiagnosticoCompleto" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404":
+          description: Proyecto no encontrado o sin diagnóstico completado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+              example:
+                code: "DIAGNOSIS_NOT_READY"
+                message: "El proyecto no tiene un diagnóstico completado aún."
+
+  # ── CUESTIONARIO ─────────────────────────────────────────────────────────
+  /projects/{proyecto_id}/questions:
+    parameters:
+      - $ref: "#/components/parameters/ProyectoId"
+
+    get:
+      tags: [Cuestionario]
+      summary: Listar preguntas del cuestionario
+      parameters:
+        - name: fuente
+          in: query
+          schema:
+            type: string
+            enum: [usuario, ia, biblioteca_industria]
+        - name: respondida
+          in: query
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: Lista de preguntas
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Pregunta" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+    post:
+      tags: [Cuestionario]
+      summary: Agregar pregunta al cuestionario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreatePreguntaRequest" }
+      responses:
+        "201":
+          description: Pregunta creada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Pregunta" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+
+  /projects/{proyecto_id}/questions/generate:
+    parameters:
+      - $ref: "#/components/parameters/ProyectoId"
+    post:
+      tags: [Cuestionario]
+      summary: Generar preguntas sugeridas por IA
+      description: |
+        Genera preguntas basadas en el contexto del proyecto (industria, objetivo)
+        y los gaps de la biblioteca de industria. Devuelve sugerencias sin guardarlas —
+        el usuario las revisa y elige cuáles agregar.
+      x-rate-limit: "10/hour"
+      responses:
+        "200":
+          description: Preguntas sugeridas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sugeridas_ia:
+                    type: array
+                    items: { $ref: "#/components/schemas/CreatePreguntaRequest" }
+                  gaps_industria:
+                    type: array
+                    items: { $ref: "#/components/schemas/CreatePreguntaRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /projects/{proyecto_id}/questions/{question_id}:
+    parameters:
+      - $ref: "#/components/parameters/ProyectoId"
+      - name: question_id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    delete:
+      tags: [Cuestionario]
+      summary: Eliminar pregunta del cuestionario
+      responses:
+        "204":
+          description: Pregunta eliminada
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  # ── CHAT RAG ──────────────────────────────────────────────────────────────
+  /projects/{proyecto_id}/chat:
+    parameters:
+      - $ref: "#/components/parameters/ProyectoId"
+    post:
+      tags: [Chat RAG]
+      summary: Chat con las transcripciones del proyecto
+      description: |
+        Busca semánticamente en las transcripciones indexadas y responde
+        con fragmentos relevantes y sus fuentes.
+        
+        Rate limit: 30 consultas por hora por proyecto.
+      x-rate-limit: "30/hour"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChatRequest" }
+            example:
+              mensaje: "¿Qué dijo Adrián sobre la trazabilidad del stock?"
+      responses:
+        "200":
+          description: Respuesta con fuentes
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChatResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  # ── EXPORT ────────────────────────────────────────────────────────────────
+  /projects/{proyecto_id}/export:
+    parameters:
+      - $ref: "#/components/parameters/ProyectoId"
+    post:
+      tags: [Export]
+      summary: Exportar artefacto en el formato elegido
+      description: |
+        Genera el archivo y devuelve una URL de descarga con expiración de 1 hora.
+        
+        Rate limit: 20 exports por hora (generación de documentos es costosa en CPU).
+      x-rate-limit: "20/hour"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ExportRequest" }
+            example:
+              artefacto: "informe_ejecutivo"
+              formato: "pdf"
+              destinatario: "directorio"
+      responses:
+        "200":
+          description: Archivo generado
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [download_url, expires_at, filename]
+                properties:
+                  download_url:
+                    type: string
+                    format: uri
+                    description: URL firmada con expiración de 1 hora
+                  expires_at:
+                    type: string
+                    format: date-time
+                  filename:
+                    type: string
+                    example: "frigolar_informe_ejecutivo_20260325.pdf"
+                  size_bytes:
+                    type: integer
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422":
+          description: Diagnóstico incompleto para generar este artefacto
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+              example:
+                code: "DIAGNOSIS_INCOMPLETE"
+                message: "El diagnóstico no tiene suficiente información para generar la matriz de stakeholders."
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  # ── HEALTH ────────────────────────────────────────────────────────────────
+  /health:
+    get:
+      tags: [Sistema]
+      summary: Health check
+      security: []
+      responses:
+        "200":
+          description: Sistema operativo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: "ok" }
+                  version: { type: string, example: "1.0.0" }
+                  database: { type: string, example: "ok" }
+                  redis: { type: string, example: "ok" }
+                  vector_store: { type: string, example: "ok" }
+        "503":
+          description: Servicio degradado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: "degraded" }
+                  database: { type: string }
+                  redis: { type: string }
+                  vector_store: { type: string }
+
+# ─── WEBSOCKET (documentado como extensión) ──────────────────────────────────
+# ws://api.dominio.com/ws/jobs/{job_id}
+#
+# Mensajes del servidor → cliente:
+#
+# { "type": "progress", "fase": "Analizando dolores...", "porcentaje": 35, "agente": "dolores" }
+# { "type": "agent_done", "agente": "dolores", "duracion_ms": 8420 }
+# { "type": "completed", "job_id": "...", "tokens_consumidos": 45000 }
+# { "type": "error", "message": "...", "agente": "iniciativas" }
+#
+# El cliente no envía mensajes — es solo lectura.
+
+# ─── TAGS ────────────────────────────────────────────────────────────────────
+tags:
+  - name: Auth
+    description: Autenticación y gestión de sesión
+  - name: Proyectos
+    description: CRUD de proyectos de diagnóstico
+  - name: Transcripciones
+    description: Ingestión y gestión de transcripciones de entrevistas
+  - name: Pipeline
+    description: Ejecución del pipeline de 11 agentes
+  - name: Diagnóstico
+    description: Acceso a los outputs del diagnóstico
+  - name: Cuestionario
+    description: Gestión del cuestionario pre-entrevista
+  - name: "Chat RAG"
+    description: Chat semántico sobre las transcripciones
+  - name: Export
+    description: Generación de artefactos en PDF, PPTX y DOCX
+  - name: Sistema
+    description: Health checks y estado del sistema

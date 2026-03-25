@@ -1,0 +1,233 @@
+name: CI/CD — Transf-AI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "20"
+
+jobs:
+  # ─── BACKEND: Tests + Coverage + Lint ──────────────────────────────────────
+  backend-ci:
+    name: Backend — Tests y Coverage
+    runs-on: ubuntu-latest
+
+    env:
+      ENVIRONMENT: test
+      LLM_PROVIDER: groq
+      GROQ_API_KEY: test-key-not-real
+      DATABASE_URL: sqlite:///:memory:
+      SECRET_KEY: test-secret-key-for-ci-only
+      MAX_TOKENS_PER_DAY: "1000000"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: "pip"
+          cache-dependency-path: backend/requirements*.txt
+
+      - name: Instalar dependencias
+        working-directory: backend
+        run: |
+          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
+
+      - name: Lint — ruff
+        working-directory: backend
+        run: ruff check app/ tests/
+
+      - name: Type check — mypy
+        working-directory: backend
+        run: mypy app/ --ignore-missing-imports
+
+      - name: Tests unitarios + coverage
+        working-directory: backend
+        run: |
+          pytest tests/unit/ tests/integration/ \
+            --cov=app \
+            --cov-report=xml \
+            --cov-fail-under=80 \
+            -v \
+            --tb=short
+
+      - name: Upload coverage a Codecov
+        uses: codecov/codecov-action@v4
+        if: always()
+        with:
+          file: backend/coverage.xml
+          flags: backend
+
+  # ─── SPEC: Validar OpenAPI ───────────────────────────────────────────────────
+  spec-validation:
+    name: Validar OpenAPI Spec
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Instalar validador
+        run: pip install openapi-spec-validator pyyaml
+
+      - name: Validar spec OpenAPI
+        run: |
+          python3 -c "
+          from openapi_spec_validator import validate
+          import yaml
+
+          with open('spec/openapi.yaml') as f:
+              spec = yaml.safe_load(f)
+
+          validate(spec)
+          print('✓ OpenAPI spec válido')
+
+          # Verificar que todos los endpoints LLM tienen rate limit
+          llm_paths = ['/projects/{proyecto_id}/run', '/projects/{proyecto_id}/chat']
+          for path in llm_paths:
+              if path in spec['paths']:
+                  for method, op in spec['paths'][path].items():
+                      if isinstance(op, dict) and 'x-rate-limit' not in op:
+                          raise ValueError(f'Endpoint {path} falta x-rate-limit')
+          print('✓ Rate limits documentados en endpoints LLM')
+          "
+
+  # ─── FRONTEND: Build + Type check ───────────────────────────────────────────
+  frontend-ci:
+    name: Frontend — Build y Types
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependencias
+        working-directory: frontend
+        run: npm ci
+
+      - name: Generar tipos TypeScript desde OpenAPI spec
+        working-directory: frontend
+        run: |
+          npx openapi-typescript ../spec/openapi.yaml \
+            --output src/types/api.ts
+          echo "✓ Tipos TypeScript generados desde el spec"
+
+      - name: Type check
+        working-directory: frontend
+        run: npx tsc --noEmit
+
+      - name: Lint
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Build
+        working-directory: frontend
+        run: npm run build
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+
+      - name: Tests
+        working-directory: frontend
+        run: npm test -- --watchAll=false
+
+  # ─── SECURITY: Dependencias vulnerables ────────────────────────────────────
+  security-scan:
+    name: Security Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Audit Python deps
+        working-directory: backend
+        run: |
+          pip install pip-audit
+          pip-audit -r requirements.txt --desc
+
+      - name: Verificar secrets en el código
+        uses: trufflesecurity/trufflehog@main
+        with:
+          path: ./
+          base: ${{ github.event.repository.default_branch }}
+          head: HEAD
+
+  # ─── DEPLOY: Solo en push a main + todos los jobs verdes ───────────────────
+  deploy:
+    name: Deploy al VPS
+    runs-on: ubuntu-latest
+    needs: [backend-ci, frontend-ci, spec-validation, security-scan]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          script: |
+            set -e  # Salir si cualquier comando falla
+
+            echo "=== Deploy iniciado: $(date) ==="
+            cd /var/www/transf-ai
+
+            # Pull del código
+            git pull origin main
+
+            # Correr migraciones ANTES de reiniciar servicios
+            cd backend
+            source venv/bin/activate
+            alembic upgrade head
+            echo "✓ Migraciones aplicadas"
+
+            # Actualizar dependencias Python si cambiaron
+            pip install -r requirements.txt --quiet
+            echo "✓ Dependencias Python actualizadas"
+
+            # Build del frontend
+            cd ../frontend
+            npm ci --quiet
+            npm run build
+            echo "✓ Frontend compilado"
+
+            # Reiniciar servicios
+            sudo systemctl restart transf-ai-api
+            sudo systemctl restart transf-ai-frontend
+
+            # Verificar que levantaron correctamente
+            sleep 5
+            sudo systemctl is-active transf-ai-api || (echo "API no levantó!" && exit 1)
+            sudo systemctl is-active transf-ai-frontend || (echo "Frontend no levantó!" && exit 1)
+
+            echo "=== Deploy completado exitosamente: $(date) ==="
+
+      - name: Notificar deploy fallido
+        if: failure()
+        run: |
+          echo "Deploy falló — revisar logs del VPS"
+          # Aquí podrías agregar notificación por email/Slack si querés

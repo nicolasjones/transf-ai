@@ -13,16 +13,16 @@ Rate limit: 5 ejecuciones por hora por proyecto (ADR-003)
 Budget check: verifica que haya tokens disponibles antes de encolar
 """
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, BackgroundTasks
 from pydantic import BaseModel, Field
 
 from app.core.auth import get_current_user
 from app.core.security import limiter, budget_tracker, RATE_LIMITS
 from app.models.db import UserDB, ProyectoDB, JobDB, JobEstadoDB
 from app.core.database import get_db
-from app.workers.pipeline_worker import run_pipeline_task
+from app.workers.pipeline_worker import execute_pipeline
 from sqlalchemy.orm import Session
-from datetime import datetime
+from datetime import datetime, timezone
 import uuid
 
 router = APIRouter()
@@ -64,6 +64,8 @@ class JobResponse(BaseModel):
 async def run_pipeline(
     proyecto_id: str,
     request: Request,
+    response: Response,
+    background_tasks: BackgroundTasks,
     body: RunPipelineRequest = RunPipelineRequest(),
     current_user: UserDB = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -120,13 +122,14 @@ async def run_pipeline(
 
     # Actualizar estado del proyecto
     proyecto.estado = "pipeline_corriendo"
-    proyecto.ultimo_pipeline_at = datetime.utcnow()
+    proyecto.ultimo_pipeline_at = datetime.now(timezone.utc)
 
     db.commit()
     db.refresh(job)
 
-    # ── 5. Encolar en Celery ──────────────────────────────────────────────
-    task = run_pipeline_task.delay(
+    # ── 5. Encolar en BackgroundTasks (En vez de Celery para simplificar el dev local)
+    background_tasks.add_task(
+        execute_pipeline,
         job_id=job.id,
         proyecto_id=proyecto_id,
         user_id=current_user.id,
@@ -134,8 +137,6 @@ async def run_pipeline(
         agentes=body.agentes,
     )
 
-    # Guardar el task ID de Celery para seguimiento
-    job.celery_task_id = task.id
     db.commit()
 
     return JobResponse(

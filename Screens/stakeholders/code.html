@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+
+<html class="" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Transf-AI - Stakeholders</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">tailwind.config = {darkMode: "class", theme: {extend: {colors: {primary: "#005ab4", accent: "#8B5CF6", "background-light": "#f6f6f8", "background-dark": "#151121", surface: "#f9f9ff", "border-color": "#E5E7EB", "text-main": "#111827", "text-muted": "#6B7280", "on-surface-variant": "#414753", tertiary: "#964400", "surface-container-lowest": "#ffffff", "on-tertiary-fixed": "#321200", background: "#f9f9ff", "on-primary-container": "#fefcff", "surface-container-highest": "#e0e2ec", "surface-container-low": "#f2f3fd", "on-error": "#ffffff", secondary: "#465f89", "tertiary-fixed": "#ffdbc9", outline: "#717785", "secondary-container": "#b7cfff", "primary-container": "#0873df", "primary-fixed-dim": "#aac7ff", "on-primary-fixed-variant": "#00458d", "on-secondary-fixed": "#001b3e", "on-secondary-container": "#405882", "secondary-fixed-dim": "#afc7f7", "error-container": "#ffdad6", "primary-fixed": "#d6e3ff", "on-tertiary-container": "#fffbff", "on-surface": "#181c22", "on-secondary": "#ffffff", "on-tertiary": "#ffffff", "surface-container-high": "#e6e8f1", "surface-variant": "#e0e2ec", "on-error-container": "#93000a", "on-primary-fixed": "#001b3e", "tertiary-container": "#bd5700", "inverse-on-surface": "#eff0fa", "surface-bright": "#f9f9ff", "outline-variant": "#c1c6d5", "surface-dim": "#d8dae3", "inverse-surface": "#2d3038", "surface-container": "#ecedf7", "on-primary": "#ffffff", "on-tertiary-fixed-variant": "#763400", "surface-tint": "#005db8", "on-secondary-fixed-variant": "#2e4770", "on-background": "#181c22", "inverse-primary": "#aac7ff", "tertiary-fixed-dim": "#ffb68c", "secondary-fixed": "#d6e3ff", error: "#ba1a1a"}, fontFamily: {display: "Inter", headline: ["Inter"], body: ["Inter"], label: ["Inter"]}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}}}};</script>
+<style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background-color: #f9f8fb;
+            color: #111827;
+        }
+        .matrix-bg {
+            background-image: 
+                linear-gradient(to right, #E5E7EB 1px, transparent 1px),
+                linear-gradient(to bottom, #E5E7EB 1px, transparent 1px);
+            background-size: 50% 50%;
+            background-position: center center;
+        }
+        .node-tooltip {
+            display: none;
+        }
+        .node:hover .node-tooltip {
+            display: block;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+<!-- Shared TopNavBar (Included as it's a destination screen) -->
+<div class="relative flex h-auto w-full flex-col bg-[#f9f8fb] group/design-root overflow-x-hidden" style='font-family: "Be Vietnam Pro", "Noto Sans", sans-serif;'>
+<div class="layout-container flex h-full grow flex-col border-b border-border-color bg-white">
+<div class="px-40 flex flex-1 justify-center py-5">
+<div class="layout-content-container flex flex-col max-w-[1440px] flex-1 w-full">
+<header class="flex items-center justify-between whitespace-nowrap px-10 py-3">
+<div class="flex items-center gap-4 text-[#110e1b]">
+<div class="size-4">
+<svg fill="none" viewbox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path clip-rule="evenodd" d="M39.475 21.6262C40.358 21.4363 40.6863 21.5589 40.7581 21.5934C40.7876 21.655 40.8547 21.857 40.8082 22.3336C40.7408 23.0255 40.4502 24.0046 39.8572 25.2301C38.6799 27.6631 36.5085 30.6631 33.5858 33.5858C30.6631 36.5085 27.6632 38.6799 25.2301 39.8572C24.0046 40.4502 23.0255 40.7407 22.3336 40.8082C21.8571 40.8547 21.6551 40.7875 21.5934 40.7581C21.5589 40.6863 21.4363 40.358 21.6262 39.475C21.8562 38.4054 22.4689 36.9657 23.5038 35.2817C24.7575 33.2417 26.5497 30.9744 28.7621 28.762C30.9744 26.5497 33.2417 24.7574 35.2817 23.5037C36.9657 22.4689 38.4054 21.8562 39.475 21.6262ZM4.41189 29.2403L18.7597 43.5881C19.8813 44.7097 21.4027 44.9179 22.7217 44.7893C24.0585 44.659 25.5148 44.1631 26.9723 43.4579C29.9052 42.0387 33.2618 39.5667 36.4142 36.4142C39.5667 33.2618 42.0387 29.9052 43.4579 26.9723C44.1631 25.5148 44.659 24.0585 44.7893 22.7217C44.9179 21.4027 44.7097 19.8813 43.5881 18.7597L29.2403 4.41187C27.8527 3.02428 25.8765 3.02573 24.2861 3.36776C22.6081 3.72863 20.7334 4.58419 18.8396 5.74801C16.4978 7.18716 13.9881 9.18353 11.5858 11.5858C9.18354 13.988 7.18717 16.4978 5.74802 18.8396C4.58421 20.7334 3.72865 22.6081 3.36778 24.2861C3.02574 25.8765 3.02429 27.8527 4.41189 29.2403Z" fill="currentColor" fill-rule="evenodd"></path>
+</svg>
+</div>
+<h2 class="text-[#110e1b] text-lg font-bold leading-tight tracking-[-0.015em]">Transf-AI</h2>
+</div>
+<div class="flex flex-1 justify-end gap-8">
+<div class="flex items-center gap-9">
+<a class="text-text-muted text-sm font-medium leading-normal hover:text-text-main" href="#">Dolores</a>
+<a class="text-text-muted text-sm font-medium leading-normal hover:text-text-main" href="#">Sistemas</a>
+<a class="text-primary border-b-2 border-primary pb-1 text-sm font-bold leading-normal" href="#">Stakeholders</a>
+<a class="text-text-muted text-sm font-medium leading-normal hover:text-text-main" href="#">Iniciativas</a>
+<a class="text-text-muted text-sm font-medium leading-normal hover:text-text-main" href="#">Gaps</a>
+<a class="text-text-muted text-sm font-medium leading-normal hover:text-text-main" href="#">Madurez</a>
+</div>
+<div class="flex items-center gap-4">
+<button class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-sm border border-primary h-8 px-4 bg-white text-primary text-sm font-bold leading-normal tracking-[0.015em] hover:bg-primary hover:text-white transition-colors">
+<span class="truncate">Exportar</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-surface border border-border-color flex items-center justify-center overflow-hidden">
+<span class="material-symbols-outlined text-text-muted" data-icon="person">person</span>
+</div>
+</div>
+</div>
+</header>
+</div>
+</div>
+</div>
+</div>
+<!-- Main Content Area -->
+<main class="flex-1 flex flex-col h-[calc(100vh-80px)] overflow-hidden bg-background-light">
+<div class="px-10 py-4 border-b border-border-color bg-white flex justify-between items-center shrink-0">
+<div>
+<h1 class="text-2xl font-bold text-text-main tracking-tight">Stakeholder Mapping</h1>
+<p class="text-sm text-text-muted mt-1">Analyze organizational alignment vs influence to tailor engagement strategies.</p>
+</div>
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-2 text-xs font-medium text-text-muted bg-surface px-3 py-1.5 rounded-sm border border-border-color">
+<span class="w-2 h-2 rounded-full bg-green-500"></span> Promoter
+            </div>
+<div class="flex items-center gap-2 text-xs font-medium text-text-muted bg-surface px-3 py-1.5 rounded-sm border border-border-color">
+<span class="w-2 h-2 rounded-full bg-red-500"></span> Detractor
+            </div>
+</div>
+</div>
+<div class="flex flex-1 overflow-hidden">
+<!-- 80% Matrix Area -->
+<div class="w-4/5 p-8 flex flex-col bg-white relative">
+<!-- Matrix Container -->
+<div class="flex-1 border-2 border-border-color relative matrix-bg rounded-sm shadow-sm overflow-visible flex items-center justify-center">
+<!-- Axis Labels -->
+<div class="absolute top-4 left-1/2 -translate-x-1/2 text-xs font-bold uppercase tracking-widest text-text-muted bg-white px-2">High Alignment</div>
+<div class="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs font-bold uppercase tracking-widest text-text-muted bg-white px-2">Low Alignment</div>
+<div class="absolute left-4 top-1/2 -translate-y-1/2 -rotate-90 text-xs font-bold uppercase tracking-widest text-text-muted bg-white px-2 origin-center">Low Influence</div>
+<div class="absolute right-4 top-1/2 -translate-y-1/2 rotate-90 text-xs font-bold uppercase tracking-widest text-text-muted bg-white px-2 origin-center">High Influence</div>
+<!-- Quadrant Labels -->
+<div class="absolute top-8 right-8 text-sm font-bold text-text-muted opacity-30">Promoters (Manage Closely)</div>
+<div class="absolute top-8 left-8 text-sm font-bold text-text-muted opacity-30">Latents (Keep Satisfied)</div>
+<div class="absolute bottom-8 right-8 text-sm font-bold text-text-muted opacity-30">Detractors (Keep Informed)</div>
+<div class="absolute bottom-8 left-8 text-sm font-bold text-text-muted opacity-30">Apathetics (Monitor)</div>
+<!-- Center Crosshairs (overriding background pattern for bolder lines) -->
+<div class="absolute top-0 bottom-0 left-1/2 w-px bg-border-color"></div>
+<div class="absolute left-0 right-0 top-1/2 h-px bg-border-color"></div>
+<!-- Node: Alice Smith (High Inf, Low Align - Detractor) -->
+<div class="node absolute w-8 h-8 rounded-full border-2 border-red-500 bg-white shadow-sm flex items-center justify-center cursor-pointer hover:ring-2 hover:ring-red-200 transition-all z-10" style="bottom: 20%; right: 15%;">
+<span class="text-xs font-bold text-text-main">AS</span>
+<!-- Tooltip -->
+<div class="node-tooltip absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 bg-white border border-border-color shadow-lg rounded-sm p-3 text-left">
+<div class="flex justify-between items-start mb-1">
+<div>
+<h4 class="text-sm font-bold text-text-main leading-tight">Alice Smith</h4>
+<p class="text-xs text-text-muted">Chief Financial Officer</p>
+</div>
+<span class="px-1.5 py-0.5 bg-red-50 text-red-600 text-[10px] font-bold uppercase tracking-wider rounded border border-red-100">Detractor</span>
+</div>
+<div class="mt-2 text-xs text-text-main border-t border-border-color pt-2">
+<span class="text-accent font-semibold">AI Note:</span> "Highly skeptical of ROI on cloud migration. Needs hard numbers."
+                        </div>
+</div>
+</div>
+<!-- Node: John Doe (High Inf, High Align - Promoter) -->
+<div class="node absolute w-8 h-8 rounded-full border-2 border-green-500 bg-primary text-white shadow-sm flex items-center justify-center cursor-pointer hover:ring-2 hover:ring-primary/30 transition-all z-20" style="top: 25%; right: 20%;">
+<span class="text-xs font-bold">JD</span>
+</div>
+<!-- Node: Sarah Connor (Low Inf, High Align) -->
+<div class="node absolute w-8 h-8 rounded-full border-2 border-green-500 bg-white shadow-sm flex items-center justify-center cursor-pointer hover:ring-2 hover:ring-green-200 transition-all z-10" style="top: 35%; left: 30%;">
+<span class="text-xs font-bold text-text-main">SC</span>
+</div>
+<!-- Node: Mike Ross (Low Inf, Low Align) -->
+<div class="node absolute w-8 h-8 rounded-full border-2 border-red-400 bg-white shadow-sm flex items-center justify-center cursor-pointer hover:ring-2 hover:ring-red-200 transition-all z-10" style="bottom: 40%; left: 20%;">
+<span class="text-xs font-bold text-text-main">MR</span>
+</div>
+</div>
+</div>
+<!-- 20% Sidebar Detail Area -->
+<aside class="w-1/5 bg-surface border-l border-border-color flex flex-col h-full overflow-y-auto">
+<!-- Active State Details (Assuming AS is selected based on prompt) -->
+<div class="p-6 flex flex-col gap-6">
+<!-- Header -->
+<div>
+<div class="flex items-center gap-3 mb-3">
+<div class="w-12 h-12 rounded-full border-2 border-red-500 bg-white flex items-center justify-center text-lg font-bold text-text-main shadow-sm">
+                            AS
+                        </div>
+<div>
+<h2 class="text-lg font-bold text-text-main leading-tight">Alice Smith</h2>
+<p class="text-sm text-text-muted">Chief Financial Officer</p>
+</div>
+</div>
+<div class="flex gap-2">
+<span class="px-2 py-1 bg-red-50 text-red-600 text-xs font-bold uppercase tracking-wider rounded-sm border border-red-100 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="warning">warning</span> Detractor
+                        </span>
+</div>
+</div>
+<!-- Scores -->
+<div class="grid grid-cols-2 gap-4 border-y border-border-color py-4">
+<div>
+<p class="text-[10px] font-bold uppercase tracking-widest text-text-muted mb-1">Influence</p>
+<p class="text-xl font-bold text-text-main">8.5<span class="text-sm text-text-muted font-normal">/10</span></p>
+</div>
+<div>
+<p class="text-[10px] font-bold uppercase tracking-widest text-text-muted mb-1">Alignment</p>
+<p class="text-xl font-bold text-red-600">3.2<span class="text-sm text-text-muted font-normal">/10</span></p>
+</div>
+</div>
+<!-- Quotes & AI Insights -->
+<div class="flex flex-col gap-3">
+<h3 class="text-xs font-bold uppercase tracking-widest text-text-muted flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-accent" data-icon="auto_awesome">auto_awesome</span> AI Extracted Insights
+                    </h3>
+<div class="bg-white p-3 rounded-sm border border-border-color shadow-sm relative">
+<span class="material-symbols-outlined absolute top-2 right-2 text-border-color text-2xl" data-icon="format_quote">format_quote</span>
+<p class="text-sm text-text-main relative z-10 italic">"We simply don't have the budget allocated for a full cloud migration this fiscal year. The numbers don't make sense yet."</p>
+<div class="mt-2 text-[10px] text-text-muted uppercase tracking-wider font-semibold">Transcript: Interview 02 (14:32)</div>
+</div>
+<div class="bg-white p-3 rounded-sm border border-border-color shadow-sm">
+<p class="text-sm text-text-main">Primary concern is <strong class="text-primary bg-primary/10 px-1 rounded">Cost Control</strong>. Requires clear ROI justification before approving phase 2 initiatives.</p>
+</div>
+</div>
+<!-- Associated Pains -->
+<div>
+<h3 class="text-xs font-bold uppercase tracking-widest text-text-muted mb-3">Linked Pain Points</h3>
+<ul class="flex flex-col gap-2">
+<li class="flex items-start gap-2 text-sm text-text-main bg-white p-2 rounded-sm border border-border-color">
+<span class="material-symbols-outlined text-red-500 text-[18px]" data-icon="error">error</span>
+<span>High OPEX of legacy servers</span>
+</li>
+<li class="flex items-start gap-2 text-sm text-text-main bg-white p-2 rounded-sm border border-border-color">
+<span class="material-symbols-outlined text-orange-500 text-[18px]" data-icon="warning">warning</span>
+<span>Lack of visibility into IT spend</span>
+</li>
+</ul>
+</div>
+<button class="w-full py-2 bg-white border border-border-color rounded-sm text-sm font-bold text-text-main hover:bg-background-light transition-colors mt-auto">
+                    View Full Profile
+                </button>
+</div>
+<!-- Placeholder State (Hidden for this specific task since AS is active) -->
+<!-- 
+            <div class="flex flex-col items-center justify-center h-full p-6 text-center text-text-muted">
+                <span class="material-symbols-outlined text-4xl mb-3 opacity-50" data-icon="touch_app">touch_app</span>
+                <p class="text-sm font-medium">Select a stakeholder from the matrix to view detailed analysis and key quotes.</p>
+            </div>
+            -->
+</aside>
+</div>
+</main>
+</body></html>

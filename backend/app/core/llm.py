@@ -61,6 +61,11 @@ class LLMError(Exception):
         self.model = model
 
 
+class RateLimitError(LLMError):
+    """429 — límite de tokens o requests del proveedor agotado."""
+    pass
+
+
 # ─── GROQ PROVIDER ────────────────────────────────────────────────────────────
 
 class GroqProvider(LLMProvider):
@@ -104,7 +109,7 @@ class GroqProvider(LLMProvider):
                     {"role": "user", "content": user},
                 ],
                 max_tokens=8192,
-                temperature=0.1,  # Bajo para outputs más determinísticos
+                temperature=0.4,  # Ajustado de 0.1 para ser más proactivo en la detección
             )
 
             elapsed = time.time() - start
@@ -123,7 +128,11 @@ class GroqProvider(LLMProvider):
             return content
 
         except Exception as e:
-            raise LLMError(str(e), "groq", self._model) from e
+            # Detectar 429 rate limit de Groq
+            err_str = str(e)
+            if "rate_limit" in err_str.lower() or "429" in err_str or "Rate limit" in err_str:
+                raise RateLimitError(err_str, "groq", self._model) from e
+            raise LLMError(err_str, "groq", self._model) from e
 
 
 # ─── CLAUDE PROVIDER ──────────────────────────────────────────────────────────
@@ -190,9 +199,102 @@ class ClaudeProvider(LLMProvider):
             return content
 
         except anthropic.RateLimitError as e:
-            raise LLMError("Rate limit de Anthropic alcanzado", "anthropic", self._model) from e
+            raise RateLimitError(str(e), "anthropic", self._model) from e
+# ─── GEMINI PROVIDER ──────────────────────────────────────────────────────────
+
+class GeminiProvider(LLMProvider):
+    """
+    Proveedor para desarrollo y producción con Google Gemini.
+    Usa la API REST directa para evitar dependencias extras.
+    
+    Ventajas:
+    - 1M tokens de contexto (Gemini 1.5 Flash)
+    - Generoso tier gratuito para desarrollo
+    - Muy estable en español
+    """
+
+    DEFAULT_MODEL = "gemini-flash-latest"
+
+    def __init__(self, api_key: str | None = None, model: str | None = None):
+        self._api_key = api_key or os.getenv("GOOGLE_API_KEY")
+        if not self._api_key:
+             raise ValueError("GOOGLE_API_KEY no está configurada")
+        self._model = model or self.DEFAULT_MODEL
+
+    @property
+    def model_name(self) -> str:
+        return self._model
+
+    async def complete(self, system: str, user: str) -> str:
+        import httpx
+        
+        # Endpoint de Google AI Studio (Usando v1beta para soporte de systemInstruction)
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self._model}:generateContent?key={self._api_key}"
+        
+        # Preparamos el prompt combinado para máxima compatibilidad (algunos endpoints de Google tienen problemas con systemInstruction)
+        combined_prompt = f"INSTRUCCIONES DEL SISTEMA:\n{system}\n\nUSUARIO:\n{user}"
+        
+        # safetySettings para evitar que el filtro de seguridad de Google bloquee
+        # transcripciones industriales (ej: frigoríficos, industrias con palabras sensibles)
+        payload = {
+            "contents": [{"parts": [{"text": combined_prompt}]}],
+            "generationConfig": {
+                "temperature": 0.4,
+                "maxOutputTokens": 8192,
+            },
+            "safetySettings": [
+                {"category": "HARM_CATEGORY_HARASSMENT", "threshold": "BLOCK_NONE"},
+                {"category": "HARM_CATEGORY_HATE_SPEECH", "threshold": "BLOCK_NONE"},
+                {"category": "HARM_CATEGORY_SEXUALLY_EXPLICIT", "threshold": "BLOCK_NONE"},
+                {"category": "HARM_CATEGORY_DANGEROUS_CONTENT", "threshold": "BLOCK_NONE"}
+            ]
+        }
+
+        start = time.time()
+        try:
+            async with httpx.AsyncClient() as client:
+                resp = await client.post(url, json=payload, timeout=180.0)
+                
+                if resp.status_code == 429:
+                    raise RateLimitError("Gemini Quota Exceeded", "gemini", self._model)
+                if resp.status_code != 200:
+                    raise LLMError(f"HTTP {resp.status_code}: {resp.text}", "gemini", self._model)
+
+                data = resp.json()
+                
+                # Manejar casos donde Google devuelve éxito pero lista vacía por filtros adicionales
+                if not data.get("candidates"):
+                    finish_reason = "Unknown"
+                    if "promptFeedback" in data:
+                        finish_reason = data["promptFeedback"].get("blockReason", "Safety Blocked")
+                    raise LLMError(f"Gemini no devolvió candidatos (Reason: {finish_reason})", "gemini", self._model)
+
+                content = data["candidates"][0]["content"]["parts"][0]["text"]
+                
+                # Registrar tokens para el budget tracker
+                from app.core.security import budget_tracker
+                usage = data.get("usageMetadata", {})
+                total_tokens = usage.get("totalTokenCount", 0)
+                if total_tokens > 0:
+                    budget_tracker.register_usage(total_tokens)
+
+                elapsed = time.time() - start
+                logger.info(
+                    "gemini_completion", 
+                    extra={
+                        "model": self._model, 
+                        "elapsed_ms": int(elapsed * 1000),
+                        "total_tokens": total_tokens,
+                        "budget_remaining": budget_tracker.remaining_today,
+                    }
+                )
+                
+                return content
+
         except Exception as e:
-            raise LLMError(str(e), "anthropic", self._model) from e
+            if isinstance(e, (RateLimitError, LLMError)):
+                raise e
+            raise LLMError(str(e), "gemini", self._model) from e
 
 
 # ─── FACTORY ─────────────────────────────────────────────────────────────────
@@ -216,10 +318,12 @@ def get_llm_provider(provider_override: str | None = None) -> LLMProvider:
         return GroqProvider()
     elif provider == "anthropic":
         return ClaudeProvider()
+    elif provider == "gemini":
+        return GeminiProvider()
     else:
         raise ValueError(
             f"LLM_PROVIDER='{provider}' no reconocido. "
-            f"Valores válidos: 'groq', 'anthropic'"
+            f"Valores válidos: 'groq', 'anthropic', 'gemini'"
         )
 
 

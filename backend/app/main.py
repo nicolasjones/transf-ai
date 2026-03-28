@@ -25,11 +25,57 @@ from app.core.security import (
     rate_limit_exceeded_handler,
     add_security_headers,
 )
-from app.api.v1.router import api_router
+from app.api.v1.endpoints import (
+    auth,
+    projects,
+    transcriptions,
+    pipeline,
+    diagnosis,
+    questions,
+    chat,
+    export,
+    websocket,
+)
 from app.core.database import engine, check_db_health
 from app.models.db import Base
 
 logger = structlog.get_logger()
+
+
+# ─── Dev migrations ───────────────────────────────────────────────────────────
+
+def _apply_dev_migrations(engine):
+    """
+    Agrega columnas faltantes a tablas existentes.
+    Reemplaza Alembic en entornos de desarrollo donde create_all no modifica tablas ya creadas.
+    Seguro de correr múltiples veces (IF NOT EXISTS / try/except).
+    """
+    from sqlalchemy import inspect, text
+
+    inspector = inspect(engine)
+
+    # Columnas que deben existir en cada tabla: {tabla: [(columna, tipo_sql)]}
+    REQUIRED_COLUMNS: dict[str, list[tuple[str, str]]] = {
+        "diagnosticos": [
+            ("cuestionario_json", "TEXT"),
+            ("updated_at",        "TIMESTAMP"),
+        ],
+        "jobs": [
+            ("celery_task_id", "VARCHAR(255)"),
+        ],
+    }
+
+    with engine.begin() as conn:
+        for table, columns in REQUIRED_COLUMNS.items():
+            if table not in inspector.get_table_names():
+                continue
+            existing = {c["name"] for c in inspector.get_columns(table)}
+            for col_name, col_type in columns:
+                if col_name not in existing:
+                    conn.execute(text(
+                        f'ALTER TABLE "{table}" ADD COLUMN "{col_name}" {col_type}'
+                    ))
+                    logger.info("dev_migration_add_column", table=table, column=col_name)
 
 
 # ─── Lifecycle ────────────────────────────────────────────────────────────────
@@ -43,6 +89,7 @@ async def lifespan(app: FastAPI):
     # Crear tablas si no existen (en dev — en prod usa Alembic)
     if os.getenv("ENVIRONMENT") != "production":
         Base.metadata.create_all(bind=engine)
+        _apply_dev_migrations(engine)
         logger.info("db_tables_created")
 
     logger.info("app_ready")
@@ -79,7 +126,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[o.strip() for o in cors_origins],
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_methods=["*"],
     allow_headers=["Authorization", "Content-Type"],
     expose_headers=["X-RateLimit-Limit", "X-RateLimit-Remaining", "X-RateLimit-Reset"],
 )
@@ -95,6 +142,9 @@ app.middleware("http")(add_security_headers)
 @app.middleware("http")
 async def log_requests(request: Request, call_next):
     """Loggea cada request con método, path y status code."""
+    if request.scope.get("type") == "websocket":
+        return await call_next(request)
+
     import time
     start = time.time()
     response = await call_next(request)
@@ -132,9 +182,32 @@ async def global_error_handler(request: Request, exc: Exception):
     )
 
 
+# ─── Raíz ──────────────────────────────────────────────────────────────────────
+@app.get("/", tags=["Sistema"])
+async def root():
+    """Mensaje de bienvenida y estado de la API."""
+    return {
+        "message": "Transf-AI API v1.0.0",
+        "docs": "/docs",
+        "health": "/api/v1/health",
+        "status": "online"
+    }
+
+
 # ─── Routers ──────────────────────────────────────────────────────────────────
 
-app.include_router(api_router, prefix="/api/v1")
+# --- Routers ---
+app.include_router(auth.router,           prefix="/api/v1/auth",    tags=["Auth"])
+app.include_router(projects.router,       prefix="/api/v1/projects",tags=["Proyectos"])
+app.include_router(transcriptions.router, prefix="/api/v1/projects",tags=["Transcripciones"])
+app.include_router(pipeline.router,       prefix="/api/v1/projects",tags=["Pipeline"])
+app.include_router(diagnosis.router,      prefix="/api/v1/projects",tags=["Diagnóstico"])
+app.include_router(questions.router,      prefix="/api/v1/projects",tags=["Cuestionario"])
+app.include_router(chat.router,           prefix="/api/v1/projects",tags=["Chat RAG"])
+app.include_router(export.router,         prefix="/api/v1/projects",tags=["Export"])
+
+# WebSocket router (top level as expected by frontend)
+app.include_router(websocket.router)
 
 
 # ─── Health check ─────────────────────────────────────────────────────────────

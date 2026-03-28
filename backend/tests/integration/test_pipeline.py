@@ -185,15 +185,16 @@ class TestRateLimitIntegration:
 
     @pytest.mark.asyncio
     async def test_pipeline_bloqueado_despues_del_limite(self, async_client):
-        """Después de 5 llamadas a /run en una hora, debe devolver 429."""
-        # Este test se activaría con un cliente HTTP real
-        # Placeholder para la implementación
-        pass
-
-    @pytest.mark.asyncio
-    async def test_headers_rate_limit_presentes(self, async_client):
-        """Toda respuesta debe incluir X-RateLimit-* headers."""
-        pass
+        """Después de N llamadas a Auth en una hora, debe devolver 429 y headers de rate limit."""
+        resp_429 = None
+        for _ in range(12):
+            resp = await async_client.post("/api/v1/auth/login", json={"email": "a@example.com", "password": "abc"})
+            if resp.status_code == 429:
+                resp_429 = resp
+                break
+                
+        assert resp_429 is not None
+        assert "Retry-After" in resp_429.headers or "x-ratelimit-limit" in resp_429.headers
 
 
 class TestOpenAPISpec:
@@ -205,7 +206,7 @@ class TestOpenAPISpec:
         import os
 
         spec_path = os.path.join(
-            os.path.dirname(__file__), "../../../../spec/openapi.yaml"
+            os.path.dirname(__file__), "../../../spec/openapi.yaml"
         )
 
         with open(spec_path) as f:
@@ -221,7 +222,7 @@ class TestOpenAPISpec:
         import os
 
         spec_path = os.path.join(
-            os.path.dirname(__file__), "../../../../spec/openapi.yaml"
+            os.path.dirname(__file__), "../../../spec/openapi.yaml"
         )
 
         with open(spec_path) as f:
@@ -245,7 +246,7 @@ class TestOpenAPISpec:
         import os
 
         spec_path = os.path.join(
-            os.path.dirname(__file__), "../../../../spec/openapi.yaml"
+            os.path.dirname(__file__), "../../../spec/openapi.yaml"
         )
 
         with open(spec_path) as f:

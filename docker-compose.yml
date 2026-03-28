@@ -1,0 +1,113 @@
+services:
+  # --- Base de Datos (PostgreSQL + pgvector) ---
+  db:
+    image: ankane/pgvector:latest
+    container_name: transf-ai-db
+    environment:
+      POSTGRES_USER: ${DB_USER:-transf_ai_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-transf_ai_pass}
+      POSTGRES_DB: ${DB_NAME:-transf_ai}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U transf_ai_user -d transf_ai"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # --- Redis (Cola de tareas) ---
+  redis:
+    image: redis:7-alpine
+    container_name: transf-ai-redis
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # --- API Gateway (FastAPI) ---
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: transf-ai-api
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    env_file:
+      - path: .env.local
+        required: false
+    environment:
+      DATABASE_URL: postgresql://${DB_USER:-transf_ai_user}:${DB_PASSWORD:-transf_ai_pass}@db:5432/${DB_NAME:-transf_ai}
+      REDIS_URL: redis://redis:6379/0
+      ENVIRONMENT: development
+      CORS_ORIGINS: "http://localhost:3000,http://localhost:3001"
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./backend:/app
+      - ./mnt:/app/mnt
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  # --- Celery Worker ---
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: transf-ai-worker
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    env_file:
+      - path: .env.local
+        required: false
+    environment:
+      DATABASE_URL: postgresql://${DB_USER:-transf_ai_user}:${DB_PASSWORD:-transf_ai_pass}@db:5432/${DB_NAME:-transf_ai}
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ./backend:/app
+      - ./mnt:/app/mnt
+    command: celery -A app.workers.pipeline_worker.celery_app worker --loglevel=info
+
+  # --- Flower (Monitoring de Celery) ---
+  flower:
+    image: mher/flower:latest
+    container_name: transf-ai-flower
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/0
+    ports:
+      - "5556:5555"
+    depends_on:
+      - redis
+
+  # --- Frontend (Next.js) ---
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: transf-ai-frontend
+    depends_on:
+      - api
+    env_file:
+      - path: .env.local
+        required: false
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8001/api/v1
+      NODE_ENV: development
+    command: npm run dev
+
+volumes:
+  postgres_data:

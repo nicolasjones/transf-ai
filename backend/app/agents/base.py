@@ -82,7 +82,7 @@ class BaseAgent:
 
             # Sanitizar campos con texto libre de usuarios
             if key in self.SANITIZE_FIELDS and isinstance(value, str):
-                value = sanitize_user_input(value, max_length=150_000)
+                value = sanitize_user_input(value, max_length=1_000_000)
 
             if isinstance(value, (list, dict)):
                 str_value = json.dumps(value, ensure_ascii=False, indent=2)
@@ -150,8 +150,13 @@ class BaseAgent:
                 f"JSON inválido del modelo: {e}\nPreview: {preview}"
             )
         except ValidationError as e:
+            # Log detallado para debugging (qué campos fallaron y con qué valores)
+            errors_detail = "; ".join(
+                f"{'.'.join(str(loc) for loc in err['loc'])}: {err['msg']} (got {err.get('input', '?')!r})"
+                for err in e.errors()[:5]  # máximo 5 errores para no saturar el log
+            )
             raise AgentError(
-                f"Schema inválido — el modelo no respetó el formato esperado:\n{e}"
+                f"Schema inválido — {errors_detail}"
             )
 
     # ─── Main execution ───────────────────────────────────────────────────

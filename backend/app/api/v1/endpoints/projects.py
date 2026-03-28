@@ -1,7 +1,7 @@
 """
 app/api/v1/endpoints/projects.py
 """
-from fastapi import APIRouter, Depends, HTTPException, Request, Query
+from fastapi import APIRouter, Depends, HTTPException, Request, Query, Response
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from app.core.auth import get_current_user
@@ -50,6 +50,7 @@ async def list_projects(
 @limiter.limit(RATE_LIMITS["create_project"])
 async def create_project(
     request: Request,
+    response: Response,
     body: CreateProyectoRequest,
     current_user: UserDB = Depends(get_current_user),
     db: Session = Depends(get_db),

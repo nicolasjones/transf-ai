@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Unified Transf-AI - Sistemas</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">tailwind.config = {darkMode: "class", theme: {extend: {colors: {primary: "#c9bfff", "background-light": "#f6f6f8", "background-dark": "#151121", accent: "#8B5CF6", highlight: "#FCE7F3", surface: "#14121c", muted: "#6B7280", "on-surface-variant": "#c9c4d9", tertiary: "#ffb59b", "surface-container-lowest": "#0e0d16", "on-tertiary-fixed": "#380d00", background: "#14121c", "on-primary-container": "#c7bdff", "surface-container-highest": "#35333e", "surface-container-low": "#1c1a24", "on-error": "#690005", secondary: "#c9bfff", "tertiary-fixed": "#ffdbcf", outline: "#938ea2", "secondary-container": "#473a8a", "primary-container": "#5024e0", "primary-fixed-dim": "#c9bfff", "on-primary-fixed-variant": "#4407d6", "on-secondary-fixed": "#1b055d", "on-secondary-container": "#b7aaff", "secondary-fixed-dim": "#c9bfff", "error-container": "#93000a", "primary-fixed": "#e5deff", "on-tertiary-container": "#ffb398", "on-surface": "#e5e0ef", "on-secondary": "#302272", "on-tertiary": "#5c1a00", "surface-container-high": "#2b2933", "surface-variant": "#35333e", "on-error-container": "#ffdad6", "on-primary-fixed": "#1a0063", "tertiary-container": "#942f00", "inverse-on-surface": "#312f3a", "surface-bright": "#3a3843", "outline-variant": "#484556", "surface-dim": "#14121c", "inverse-surface": "#e5e0ef", "surface-container": "#201e28", "on-primary": "#2f009c", "on-tertiary-fixed-variant": "#822800", "surface-tint": "#c9bfff", "on-secondary-fixed-variant": "#473a8a", "on-background": "#e5e0ef", "inverse-primary": "#5d38ed", "tertiary-fixed-dim": "#ffb59b", "secondary-fixed": "#e5deff", error: "#ffb4ab"}, fontFamily: {display: "Be Vietnam Pro", body: ["Be Vietnam Pro"], headline: ["Be Vietnam Pro"], label: ["Be Vietnam Pro"]}, borderRadius: {DEFAULT: "0.125rem", lg: "0.25rem", xl: "0.5rem", full: "0.75rem"}}}};</script>
+<style>
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-white text-gray-900 min-h-screen flex flex-col">
+<!-- Shared TopNavBar -->
+<div class="relative flex h-auto w-full flex-col bg-[#f9f8fb] group/design-root overflow-x-hidden" style='font-family: "Be Vietnam Pro", "Noto Sans", sans-serif;'>
+<div class="layout-container flex h-full grow flex-col">
+<div class="px-40 flex flex-1 justify-center py-5">
+<div class="layout-content-container flex flex-col max-w-[960px] flex-1">
+<header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-b-[#eae8f3] px-10 py-3">
+<div class="flex items-center gap-4 text-[#110e1b]">
+<div class="size-4">
+<svg fill="none" viewbox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path d="M42.4379 44C42.4379 44 36.0744 33.9038 41.1692 24C46.8624 12.9336 42.2078 4 42.2078 4L7.01134 4C7.01134 4 11.6577 12.932 5.96912 23.9969C0.876273 33.9029 7.27094 44 7.27094 44L42.4379 44Z" fill="currentColor"></path>
+</svg>
+</div>
+<h2 class="text-[#110e1b] text-lg font-bold leading-tight tracking-[-0.015em]">Unified Transf-AI</h2>
+</div>
+<div class="flex flex-1 justify-end gap-8">
+<div class="flex items-center gap-9">
+<a class="text-[#110e1b] text-sm font-medium leading-normal" href="#">Dolores</a>
+<a class="text-primary border-b-2 border-primary pb-1 text-sm font-bold leading-normal" href="#">Sistemas</a>
+<a class="text-[#110e1b] text-sm font-medium leading-normal" href="#">Stakeholders</a>
+<a class="text-[#110e1b] text-sm font-medium leading-normal" href="#">Iniciativas</a>
+<a class="text-[#110e1b] text-sm font-medium leading-normal" href="#">Gaps</a>
+<a class="text-[#110e1b] text-sm font-medium leading-normal" href="#">Madurez</a>
+</div>
+<button class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded h-10 px-4 bg-[#5024e0] text-[#f9f8fb] text-sm font-bold leading-normal tracking-[0.015em]">
+<span class="truncate">Exportar</span>
+</button>
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10" data-alt="User profile avatar, abstract geometric shapes in muted purple and gray" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDj8XnGIJhrLPudsROdTHcnDjar6d0US4Lrjayo9mfgolX1Uu35_xxOT-ZtCHnQVw4EQYDyoth06dB7h4uLPSwoKntE9qo3tWikPxlIurLh-JhUMFoC1Z-I8jNh7I3HyuvVqCcm0mW6zbUcOTzae2T6SW9A0wLCL5ndwldX5SOgCY7OvdtBmWEtDS8nVGIcA-z2zgykvJzmH7DLM8jJCAmiKnysZBRDQlCqus1FY1u6y9Hj8xjN075LkoiLfkcTxiqspr2hVlqYeR0");'></div>
+</div>
+</header>
+<!-- Page Header -->
+<div class="flex flex-wrap justify-between gap-3 p-4 mt-4">
+<div class="flex min-w-72 flex-col gap-3">
+<p class="text-[#110e1b] tracking-light text-[32px] font-bold leading-tight">Mapa de Sistemas</p>
+<p class="text-[#605095] text-sm font-normal leading-normal">24 Sistemas mapeados</p>
+</div>
+<button class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded h-8 px-4 bg-primary text-white text-sm font-medium leading-normal">
+<span class="material-symbols-outlined text-[18px] mr-2">add</span>
+<span class="truncate">Add System</span>
+</button>
+</div>
+<!-- Data Grid -->
+<div class="px-4 py-3 @container flex-1 overflow-auto">
+<div class="flex overflow-hidden rounded border border-gray-200 bg-white shadow-sm">
+<table class="flex-1 w-full text-left border-collapse">
+<thead class="bg-surface sticky top-0 z-10 border-b border-gray-200">
+<tr>
+<th class="px-4 py-3 w-12 text-center"><input class="rounded border-gray-300 text-primary focus:ring-primary" type="checkbox"/></th>
+<th class="px-4 py-3 text-[#110e1b] text-sm font-semibold leading-normal w-[250px]">System Name</th>
+<th class="px-4 py-3 text-[#110e1b] text-sm font-semibold leading-normal w-[200px]">Vendor</th>
+<th class="px-4 py-3 text-[#110e1b] text-sm font-semibold leading-normal w-[150px]">Status</th>
+<th class="px-4 py-3 text-[#110e1b] text-sm font-semibold leading-normal w-[200px]">Integrations</th>
+<th class="px-4 py-3 text-[#110e1b] text-sm font-semibold leading-normal w-[200px] flex items-center gap-1">
+                      Tech Debt
+                      <span class="material-symbols-outlined text-[16px] text-accent" title="AI Assessed">auto_awesome</span>
+</th>
+<th class="px-4 py-3 text-[#605095] text-sm font-semibold leading-normal w-[100px] text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-gray-200">
+<!-- Row 1 -->
+<tr class="hover:bg-gray-50 group">
+<td class="px-4 py-3 text-center"><input class="rounded border-gray-300 text-primary focus:ring-primary" type="checkbox"/></td>
+<td class="px-4 py-3">
+<input class="w-full bg-transparent border-transparent hover:border-gray-300 focus:border-primary focus:ring-0 text-sm font-medium text-gray-900 rounded px-2 py-1 -ml-2 transition-colors" type="text" value="SAP ECC 6.0"/>
+</td>
+<td class="px-4 py-3 text-sm text-gray-600">SAP</td>
+<td class="px-4 py-3">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Legacy</span>
+</td>
+<td class="px-4 py-3 text-sm text-gray-600">3 active, 2 planned</td>
+<td class="px-4 py-3">
+<div class="flex items-center gap-2">
+<div class="w-24 bg-gray-200 rounded-full h-2">
+<div class="bg-red-500 h-2 rounded-full" style="width: 85%"></div>
+</div>
+<span class="text-xs font-medium text-gray-700">High</span>
+</div>
+</td>
+<td class="px-4 py-3 text-right">
+<button class="text-gray-400 hover:text-primary transition-colors opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-gray-50 group">
+<td class="px-4 py-3 text-center"><input class="rounded border-gray-300 text-primary focus:ring-primary" type="checkbox"/></td>
+<td class="px-4 py-3">
+<input class="w-full bg-transparent border-transparent hover:border-gray-300 focus:border-primary focus:ring-0 text-sm font-medium text-gray-900 rounded px-2 py-1 -ml-2 transition-colors" type="text" value="Salesforce CRM"/>
+</td>
+<td class="px-4 py-3 text-sm text-gray-600">Salesforce</td>
+<td class="px-4 py-3">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Modern</span>
+</td>
+<td class="px-4 py-3 text-sm text-gray-600">12 active</td>
+<td class="px-4 py-3">
+<div class="flex items-center gap-2">
+<div class="w-24 bg-gray-200 rounded-full h-2">
+<div class="bg-green-500 h-2 rounded-full" style="width: 20%"></div>
+</div>
+<span class="text-xs font-medium text-gray-700">Low</span>
+</div>
+</td>
+<td class="px-4 py-3 text-right">
+<button class="text-gray-400 hover:text-primary transition-colors opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-gray-50 group">
+<td class="px-4 py-3 text-center"><input class="rounded border-gray-300 text-primary focus:ring-primary" type="checkbox"/></td>
+<td class="px-4 py-3">
+<input class="w-full bg-transparent border-transparent hover:border-gray-300 focus:border-primary focus:ring-0 text-sm font-medium text-gray-900 rounded px-2 py-1 -ml-2 transition-colors" type="text" value="Custom Billing App"/>
+</td>
+<td class="px-4 py-3 text-sm text-gray-600">Internal</td>
+<td class="px-4 py-3">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">Silo</span>
+</td>
+<td class="px-4 py-3 text-sm text-gray-600">0 active</td>
+<td class="px-4 py-3">
+<div class="flex items-center gap-2">
+<div class="w-24 bg-gray-200 rounded-full h-2">
+<div class="bg-red-600 h-2 rounded-full" style="width: 95%"></div>
+</div>
+<span class="text-xs font-medium text-gray-700">Critical</span>
+</div>
+</td>
+<td class="px-4 py-3 text-right">
+<button class="text-gray-400 hover:text-primary transition-colors opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-gray-50 group">
+<td class="px-4 py-3 text-center"><input class="rounded border-gray-300 text-primary focus:ring-primary" type="checkbox"/></td>
+<td class="px-4 py-3">
+<input class="w-full bg-transparent border-transparent hover:border-gray-300 focus:border-primary focus:ring-0 text-sm font-medium text-gray-900 rounded px-2 py-1 -ml-2 transition-colors" type="text" value="Oracle DB 11g"/>
+</td>
+<td class="px-4 py-3 text-sm text-gray-600">Oracle</td>
+<td class="px-4 py-3">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Legacy</span>
+</td>
+<td class="px-4 py-3 text-sm text-gray-600">5 active</td>
+<td class="px-4 py-3">
+<div class="flex items-center gap-2">
+<div class="w-24 bg-gray-200 rounded-full h-2">
+<div class="bg-orange-500 h-2 rounded-full" style="width: 60%"></div>
+</div>
+<span class="text-xs font-medium text-gray-700">Medium</span>
+</div>
+</td>
+<td class="px-4 py-3 text-right">
+<button class="text-gray-400 hover:text-primary transition-colors opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</body></html>

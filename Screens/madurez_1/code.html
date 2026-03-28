@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+
+<html class="" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Transf-AI Workspace - Madurez</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">tailwind.config = {darkMode: "class", theme: {extend: {colors: {primary: "#005ab4", accent: "#8B5CF6", highlight: "#FCE7F3", "background-light": "#f6f6f8", "background-dark": "#151121", surface: "#f9f9ff", "text-main": "#111827", muted: "#6B7280", success: "#10B981", "on-surface-variant": "#414753", tertiary: "#964400", "surface-container-lowest": "#ffffff", "on-tertiary-fixed": "#321200", background: "#f9f9ff", "on-primary-container": "#fefcff", "surface-container-highest": "#e0e2ec", "surface-container-low": "#f2f3fd", "on-error": "#ffffff", secondary: "#465f89", "tertiary-fixed": "#ffdbc9", outline: "#717785", "secondary-container": "#b7cfff", "primary-container": "#0873df", "primary-fixed-dim": "#aac7ff", "on-primary-fixed-variant": "#00458d", "on-secondary-fixed": "#001b3e", "on-secondary-container": "#405882", "secondary-fixed-dim": "#afc7f7", "error-container": "#ffdad6", "primary-fixed": "#d6e3ff", "on-tertiary-container": "#fffbff", "on-surface": "#181c22", "on-secondary": "#ffffff", "on-tertiary": "#ffffff", "surface-container-high": "#e6e8f1", "surface-variant": "#e0e2ec", "on-error-container": "#93000a", "on-primary-fixed": "#001b3e", "tertiary-container": "#bd5700", "inverse-on-surface": "#eff0fa", "surface-bright": "#f9f9ff", "outline-variant": "#c1c6d5", "surface-dim": "#d8dae3", "inverse-surface": "#2d3038", "surface-container": "#ecedf7", "on-primary": "#ffffff", "on-tertiary-fixed-variant": "#763400", "surface-tint": "#005db8", "on-secondary-fixed-variant": "#2e4770", "on-background": "#181c22", "inverse-primary": "#aac7ff", "tertiary-fixed-dim": "#ffb68c", "secondary-fixed": "#d6e3ff", error: "#ba1a1a"}, fontFamily: {display: "Inter", body: ["Inter"], headline: ["Inter"], label: ["Inter"]}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}}}};</script>
+<style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background-color: #ffffff;
+            color: #111827;
+        }
+        /* Custom range slider styling for a more clinical look */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 2px;
+            background: #5024e0;
+            cursor: pointer;
+            margin-top: -6px;
+            border: 1px solid #ffffff;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #e5e7eb;
+            border-radius: 0px;
+        }
+        input[type=range]:focus {
+            outline: none;
+        }
+        input[type=range]:focus::-webkit-slider-runnable-track {
+            background: #d1d5db;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen bg-white">
+<!-- Global Navigation (Shared Component) -->
+<header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-b-[#eae8f3] px-10 py-3 bg-white sticky top-0 z-10 w-full h-16 box-border">
+<div class="flex items-center gap-4 text-[#110e1b]">
+<div class="size-4">
+<svg fill="none" viewbox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_6_330)">
+<path clip-rule="evenodd" d="M24 0.757355L47.2426 24L24 47.2426L0.757355 24L24 0.757355ZM21 35.7574V12.2426L9.24264 24L21 35.7574Z" fill="currentColor" fill-rule="evenodd"></path>
+</g>
+<defs>
+<clippath id="clip0_6_330"><rect fill="white" height="48" width="48"></rect></clippath>
+</defs>
+</svg>
+</div>
+<h2 class="text-[#110e1b] text-lg font-bold leading-tight tracking-[-0.015em]">Transf-AI Workspace</h2>
+</div>
+<div class="flex flex-1 justify-end gap-8 h-full">
+<nav class="flex items-center gap-9 h-full">
+<a class="text-[#6B7280] text-sm font-medium leading-normal hover:text-text-main transition-colors h-full flex items-center" href="#">Dolores</a>
+<a class="text-[#6B7280] text-sm font-medium leading-normal hover:text-text-main transition-colors h-full flex items-center" href="#">Sistemas</a>
+<a class="text-[#6B7280] text-sm font-medium leading-normal hover:text-text-main transition-colors h-full flex items-center" href="#">Stakeholders</a>
+<a class="text-[#6B7280] text-sm font-medium leading-normal hover:text-text-main transition-colors h-full flex items-center" href="#">Iniciativas</a>
+<a class="text-[#6B7280] text-sm font-medium leading-normal hover:text-text-main transition-colors h-full flex items-center" href="#">Gaps</a>
+<a class="text-primary text-sm font-bold leading-normal border-b-2 border-primary h-full flex items-center px-1" href="#">Madurez</a>
+<a class="text-[#6B7280] text-sm font-medium leading-normal hover:text-text-main transition-colors h-full flex items-center" href="#">Cuestionario</a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-sm h-8 px-4 border border-primary text-primary bg-transparent text-sm font-bold leading-normal tracking-[0.015em] hover:bg-primary/5 transition-colors">
+<span class="truncate">Exportar</span>
+</button>
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-8 border border-gray-200" data-alt="Profile photo of a professional consultant" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBMrFA4e2MiRFTMdhCGZ5lQtC4qGl_uQESEo0a9KN-K_dEo56GDFUR5mwyoj96ojw1DqpWBOCnk4tByZqwOeL78hXzOjEksTOVgrSYIu8fgqr0eSXlrkDuvduDBnjwL4JjegXKHhD-t0Kq5lBJ_tOXU38W_rcP28KOLhbJSwZjjvWk1Yx5Ry9cV7a8jccRU_KT5n0lahYhmG0TCZwlmra9wqWOoxG0mtt0BcosOzn5-xJSkyvqAzZ0ENzlosmOR8CH1cxejSWvr5-k");'></div>
+</div>
+</div>
+</header>
+<!-- Main Content Layout -->
+<main class="flex flex-1 overflow-hidden h-[calc(100vh-64px)] w-full">
+<!-- Left Panel: Radar Chart -->
+<section class="flex-1 flex flex-col border-r border-gray-200 bg-white overflow-y-auto">
+<!-- Header section for Left Panel -->
+<div class="px-8 py-6 border-b border-gray-100 flex justify-between items-start">
+<div class="flex flex-col gap-2 max-w-2xl">
+<h1 class="text-text-main text-3xl font-bold leading-tight tracking-tight">Evaluación de Madurez</h1>
+<p class="text-muted text-sm font-normal leading-relaxed">
+                        AI-assessed organizational readiness across 6 key axes based on 14 hours of transcript analysis. The current shape indicates strong technological capabilities but identifies significant gaps in culture and data governance.
+                    </p>
+</div>
+<div class="flex items-center gap-2 bg-surface px-3 py-1.5 border border-gray-200 rounded-sm">
+<span class="material-symbols-outlined text-accent text-sm" data-icon="auto_awesome">auto_awesome</span>
+<span class="text-xs font-semibold uppercase tracking-wider text-text-main">AI Confidence: High</span>
+</div>
+</div>
+<!-- Radar Chart Container -->
+<div class="flex-1 flex items-center justify-center p-8 relative min-h-[500px]">
+<!-- SVG Radar Chart Simulation -->
+<div class="relative w-full max-w-lg aspect-square">
+<svg class="w-full h-full" viewbox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
+<!-- Background Grid (Concentric Hexagons/Circles) -->
+<g fill="none" stroke="#e5e7eb" stroke-width="1">
+<polygon points="250,50 423.2,150 423.2,350 250,450 76.8,350 76.8,150"></polygon>
+<polygon points="250,90 388.5,170 388.5,330 250,410 111.5,330 111.5,170"></polygon>
+<polygon points="250,130 353.9,190 353.9,310 250,370 146.1,310 146.1,190"></polygon>
+<polygon points="250,170 319.2,210 319.2,290 250,330 180.8,290 180.8,210"></polygon>
+<polygon points="250,210 284.6,230 284.6,270 250,290 215.4,270 215.4,230"></polygon>
+</g>
+<!-- Axes Lines -->
+<g stroke="#d1d5db" stroke-dasharray="4 4" stroke-width="1.5">
+<line x1="250" x2="250" y1="250" y2="50"></line> <!-- Top: Estrategia -->
+<line x1="250" x2="423.2" y1="250" y2="150"></line> <!-- Top Right: Tecnología -->
+<line x1="250" x2="423.2" y1="250" y2="350"></line> <!-- Bottom Right: Datos -->
+<line x1="250" x2="250" y1="250" y2="450"></line> <!-- Bottom: Procesos -->
+<line x1="250" x2="76.8" y1="250" y2="350"></line> <!-- Bottom Left: Personas -->
+<line x1="250" x2="76.8" y1="250" y2="150"></line> <!-- Top Left: Cultura -->
+</g>
+<!-- Data Polygon (The filled shape) -->
+<!-- 
+                            Values (0-100 scale represented as distance from center 250,250):
+                            Estrategia (Top): 70% -> 250, 110
+                            Tecnología (TR): 85% -> 397, 165
+                            Datos (BR): 40% -> 319, 290
+                            Procesos (B): 60% -> 250, 370
+                            Personas (BL): 55% -> 154, 305
+                            Cultura (TL): 35% -> 189, 180
+                        -->
+<polygon fill="rgba(139, 92, 246, 0.2)" points="250,110 397,165 319,290 250,370 154,305 189,180" stroke="#8B5CF6" stroke-linejoin="round" stroke-width="3"></polygon>
+<!-- Data Points -->
+<g fill="#5024e0" stroke="#ffffff" stroke-width="2">
+<circle cx="250" cy="110" r="6"></circle>
+<circle cx="397" cy="165" r="6"></circle>
+<circle cx="319" cy="290" r="6"></circle>
+<circle cx="250" cy="370" r="6"></circle>
+<circle cx="154" cy="305" r="6"></circle>
+<circle cx="189" cy="180" r="6"></circle>
+</g>
+</svg>
+<!-- Axis Labels (Absolute positioning over the SVG) -->
+<div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-4 text-center">
+<span class="text-xs font-bold uppercase tracking-widest text-text-main bg-white px-2">Estrategia</span>
+<div class="text-sm font-semibold text-primary">7.0</div>
+</div>
+<div class="absolute top-[20%] -right-4 translate-x-full text-left">
+<span class="text-xs font-bold uppercase tracking-widest text-text-main bg-white px-2">Tecnología</span>
+<div class="text-sm font-semibold text-primary pl-2">8.5</div>
+</div>
+<div class="absolute bottom-[20%] -right-4 translate-x-full text-left">
+<span class="text-xs font-bold uppercase tracking-widest text-text-main bg-white px-2">Datos</span>
+<div class="text-sm font-semibold text-primary pl-2">4.0</div>
+</div>
+<div class="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-8 text-center">
+<span class="text-xs font-bold uppercase tracking-widest text-text-main bg-white px-2">Procesos</span>
+<div class="text-sm font-semibold text-primary">6.0</div>
+</div>
+<div class="absolute bottom-[20%] -left-4 -translate-x-full text-right">
+<span class="text-xs font-bold uppercase tracking-widest text-text-main bg-white px-2">Personas</span>
+<div class="text-sm font-semibold text-primary pr-2">5.5</div>
+</div>
+<div class="absolute top-[20%] -left-4 -translate-x-full text-right">
+<span class="text-xs font-bold uppercase tracking-widest text-text-main bg-white px-2">Cultura</span>
+<div class="text-sm font-semibold text-primary pr-2">3.5</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Right Panel: Controls -->
+<aside class="w-[400px] flex-shrink-0 bg-surface flex flex-col h-full border-l border-white shadow-[-1px_0_0_0_#e5e7eb]">
+<div class="px-6 py-5 border-b border-gray-200 bg-white">
+<h2 class="text-lg font-bold text-text-main flex items-center gap-2">
+<span class="material-symbols-outlined text-muted" data-icon="tune">tune</span>
+                    Ajuste de Calificaciones
+                </h2>
+<p class="text-xs text-muted mt-1">Override AI-suggested readiness scores manually.</p>
+</div>
+<div class="flex-1 overflow-y-auto p-6 flex flex-col gap-6">
+<!-- Control Item: Estrategia -->
+<div class="flex flex-col gap-3">
+<div class="flex justify-between items-end">
+<label class="text-sm font-bold text-text-main uppercase tracking-wide">Estrategia</label>
+<div class="flex items-center gap-3">
+<span class="text-xs text-muted flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="memory">memory</span> AI: 7.0
+                            </span>
+<span class="text-lg font-bold text-primary w-8 text-right">7.0</span>
+</div>
+</div>
+<input class="w-full" max="10" min="0" step="0.5" type="range" value="7.0"/>
+</div>
+<!-- Control Item: Tecnología -->
+<div class="flex flex-col gap-3">
+<div class="flex justify-between items-end">
+<label class="text-sm font-bold text-text-main uppercase tracking-wide">Tecnología</label>
+<div class="flex items-center gap-3">
+<span class="text-xs text-muted flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="memory">memory</span> AI: 8.5
+                            </span>
+<span class="text-lg font-bold text-primary w-8 text-right">8.5</span>
+</div>
+</div>
+<input class="w-full" max="10" min="0" step="0.5" type="range" value="8.5"/>
+</div>
+<!-- Control Item: Datos -->
+<div class="flex flex-col gap-3">
+<div class="flex justify-between items-end">
+<label class="text-sm font-bold text-text-main uppercase tracking-wide">Datos</label>
+<div class="flex items-center gap-3">
+<span class="text-xs text-accent font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="edit">edit</span> Edited
+                            </span>
+<span class="text-lg font-bold text-primary w-8 text-right">4.0</span>
+</div>
+</div>
+<input class="w-full" max="10" min="0" step="0.5" type="range" value="4.0"/>
+</div>
+<!-- Control Item: Procesos -->
+<div class="flex flex-col gap-3">
+<div class="flex justify-between items-end">
+<label class="text-sm font-bold text-text-main uppercase tracking-wide">Procesos</label>
+<div class="flex items-center gap-3">
+<span class="text-xs text-muted flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="memory">memory</span> AI: 6.0
+                            </span>
+<span class="text-lg font-bold text-primary w-8 text-right">6.0</span>
+</div>
+</div>
+<input class="w-full" max="10" min="0" step="0.5" type="range" value="6.0"/>
+</div>
+<!-- Control Item: Personas -->
+<div class="flex flex-col gap-3">
+<div class="flex justify-between items-end">
+<label class="text-sm font-bold text-text-main uppercase tracking-wide">Personas</label>
+<div class="flex items-center gap-3">
+<span class="text-xs text-muted flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="memory">memory</span> AI: 5.5
+                            </span>
+<span class="text-lg font-bold text-primary w-8 text-right">5.5</span>
+</div>
+</div>
+<input class="w-full" max="10" min="0" step="0.5" type="range" value="5.5"/>
+</div>
+<!-- Control Item: Cultura -->
+<div class="flex flex-col gap-3">
+<div class="flex justify-between items-end">
+<label class="text-sm font-bold text-text-main uppercase tracking-wide">Cultura</label>
+<div class="flex items-center gap-3">
+<span class="text-xs text-muted flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="memory">memory</span> AI: 3.5
+                            </span>
+<span class="text-lg font-bold text-primary w-8 text-right">3.5</span>
+</div>
+</div>
+<input class="w-full" max="10" min="0" step="0.5" type="range" value="3.5"/>
+</div>
+</div>
+<!-- Action Area -->
+<div class="p-6 border-t border-gray-200 bg-white">
+<button class="w-full flex cursor-pointer items-center justify-center overflow-hidden rounded-sm h-10 px-4 bg-primary text-white text-sm font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors shadow-sm">
+<span class="material-symbols-outlined mr-2 text-[18px]" data-icon="save">save</span>
+<span class="truncate">Aplicar Cambios</span>
+</button>
+</div>
+</aside>
+</main>
+</body></html>

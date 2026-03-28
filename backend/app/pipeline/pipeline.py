@@ -16,7 +16,7 @@ import time
 import json
 import structlog
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Callable, Optional
 
 from app.core.llm import LLMProvider
@@ -24,6 +24,7 @@ from app.utils.models import (
     ProyectoContexto,
     OutputDolores, OutputSistemas, OutputStakeholders,
     OutputIniciativas, OutputGaps, OutputValidador, OutputOrquestador,
+    OutputMadurez, OutputRespuestaCuestionario,
 )
 
 logger = structlog.get_logger()
@@ -41,11 +42,12 @@ class PipelineState:
     gaps:         OutputGaps         = None
     validador:    OutputValidador    = None
     orquestador:  OutputOrquestador  = None
-    madurez:      dict               = None
+    madurez:      OutputMadurez      = None
+    cuestionario: OutputRespuestaCuestionario = None
 
     tokens_consumidos: int = 0
     errores: list = field(default_factory=list)
-    timestamp_inicio: str = field(default_factory=lambda: datetime.utcnow().isoformat())
+    timestamp_inicio: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
 class Pipeline:
@@ -70,7 +72,7 @@ class Pipeline:
             from app.agents.agents import (
                 AgenteDolores, AgenteSistemas, AgenteStakeholders,
                 AgenteIniciativas, AgenteGaps, AgenteValidador,
-                AgenteOrquestador, AgenteCuestionarioGenerar,
+                AgenteOrquestador, AgenteCuestionarioGenerar, AgenteCuestionarioResponder,
                 AgenteMadurez, AgenteArtefactos,
             )
             self._agents = {
@@ -81,7 +83,8 @@ class Pipeline:
                 "gaps":         AgenteGaps(self.llm),
                 "validador":    AgenteValidador(self.llm),
                 "orquestador":  AgenteOrquestador(self.llm),
-                "cuestionario": AgenteCuestionarioGenerar(self.llm),
+                "cuestionario_gen": AgenteCuestionarioGenerar(self.llm),
+                "cuestionario_res": AgenteCuestionarioResponder(self.llm),
                 "madurez":      AgenteMadurez(self.llm),
                 "artefactos":   AgenteArtefactos(self.llm),
             }
@@ -106,7 +109,7 @@ class Pipeline:
             "PERFILES_PREVIOS":    json.dumps(p.perfiles_previos, ensure_ascii=False),
             "TRANSCRIPCION":       self.state.transcripcion,
             "AREA":                p.areas_entrevistadas[-1] if p.areas_entrevistadas else "General",
-            "FECHA":               datetime.utcnow().strftime("%Y-%m-%d"),
+            "FECHA":               datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         }
         if extra:
             base.update(extra)
@@ -128,11 +131,12 @@ class Pipeline:
             self.log.info("agent_done", agent=nombre, ms=elapsed)
             return result
         except Exception as e:
-            self.log.error("agent_error", agent=nombre, error=str(e))
-            self.state.errores.append(f"{nombre}: {e}")
+            # Loguear el error real para poder diagnosticar en Docker
+            self.log.error("agent_execution_failed", agent=nombre, error=str(e))
+            self.state.errores.append(f"Agente '{nombre}' falló: {str(e)}")
             return None
 
-    async def run_all(self) -> PipelineState:
+    async def run_all(self, cuestionario_previo: list[dict] | None = None) -> PipelineState:
         assert self.state.proyecto,      "Llamá setup() antes de run_all()"
         assert self.state.transcripcion, "La transcripción no puede estar vacía"
 
@@ -142,23 +146,31 @@ class Pipeline:
         # ── FASE 1: Paralelo ─────────────────────────────────────────────
         self.on_phase_start("Analizando transcripción...", 10, None)
 
-        results = await asyncio.gather(
-            self._run_agent("dolores",      agents["dolores"],      vars_base),
-            self._run_agent("sistemas",     agents["sistemas"],     vars_base),
-            self._run_agent("stakeholders", agents["stakeholders"], vars_base),
-            return_exceptions=True,
-        )
-        self.state.dolores, self.state.sistemas, self.state.stakeholders = [
-            r if not isinstance(r, Exception) else None for r in results
-        ]
+        # --- Ejecución Secuencial (para evitar 429 en Groq Free Tier) ---
+        # Si fuera Claude en prod, se podría usar gather
+        self.state.dolores      = await self._run_agent("dolores",      agents["dolores"],      vars_base)
+        self.state.sistemas     = await self._run_agent("sistemas",     agents["sistemas"],     vars_base)
+        self.state.stakeholders = await self._run_agent("stakeholders", agents["stakeholders"], vars_base)
+
+        # ── FASE 1.5: Cuestionario (Responder) ───────────────────────────
+        if cuestionario_previo:
+            self.on_phase_start("Respondiendo cuestionario...", 45, "cuestionario")
+            self.state.cuestionario = await self._run_agent(
+                "cuestionario", agents["cuestionario_res"],
+                self._vars_base({
+                    "CUESTIONARIO": json.dumps(cuestionario_previo, ensure_ascii=False),
+                })
+            )
+        else:
+            self.log.info("pipeline_skip_questionnaire", reason="no_prior_questions")
 
         # ── FASE 2: Iniciativas ───────────────────────────────────────────
         self.on_phase_start("Generando iniciativas...", 50, "iniciativas")
         self.state.iniciativas = await self._run_agent(
             "iniciativas", agents["iniciativas"],
             self._vars_base({
-                "OUTPUT_AGENTE_DOLORES":  self._serialize(self.state.dolores),
-                "OUTPUT_AGENTE_SISTEMAS": self._serialize(self.state.sistemas),
+                "DOLORES":  self._serialize(self.state.dolores),
+                "SISTEMAS": self._serialize(self.state.sistemas),
             })
         )
 
@@ -207,6 +219,8 @@ class Pipeline:
                 "SISTEMAS":     self._serialize(self.state.sistemas),
                 "STAKEHOLDERS": self._serialize(self.state.stakeholders),
                 "INICIATIVAS":  self._serialize(self.state.iniciativas),
+                "GAPS":         self._serialize(self.state.gaps),
+                "ORQUESTADOR":  self._serialize(self.state.orquestador),
             })
         )
         self.state.madurez = madurez_raw

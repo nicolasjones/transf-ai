@@ -3,19 +3,26 @@ app/services/auth_service.py — Login, registro, Google OAuth, JWT.
 """
 
 import os
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from jose import jwt
-from passlib.context import CryptContext
+import bcrypt
 from sqlalchemy.orm import Session
 from fastapi import HTTPException
 
 from app.models.db import UserDB
 
-SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-change-in-production")
+SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-key-change-in-production")
 ALGORITHM  = "HS256"
 EXPIRE_MIN = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "1440"))
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+def get_password_hash(password: str) -> str:
+    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    try:
+        return bcrypt.checkpw(plain_password.encode("utf-8"), hashed_password.encode("utf-8"))
+    except ValueError:
+        return False
 
 
 class AuthService:
@@ -24,7 +31,8 @@ class AuthService:
         self.db = db
 
     def create_token(self, user_id: str) -> str:
-        expire = datetime.utcnow() + timedelta(minutes=EXPIRE_MIN)
+        expire = datetime.now(timezone.utc) + timedelta(minutes=EXPIRE_MIN)
+        print(f"DEBUG CREATE_TOKEN: Firmando para {user_id} con SECRET_KEY='{SECRET_KEY[:5]}...'")
         return jwt.encode(
             {"sub": user_id, "exp": expire},
             SECRET_KEY, algorithm=ALGORITHM
@@ -39,7 +47,7 @@ class AuthService:
         user = UserDB(
             email=email,
             name=name,
-            hashed_password=pwd_context.hash(password),
+            hashed_password=get_password_hash(password),
         )
         self.db.add(user)
         self.db.commit()
@@ -55,7 +63,7 @@ class AuthService:
                 "code": "INVALID_CREDENTIALS",
                 "message": "Email o contraseña incorrectos."
             })
-        if not pwd_context.verify(password, user.hashed_password):
+        if not verify_password(password, user.hashed_password):
             raise HTTPException(status_code=401, detail={
                 "code": "INVALID_CREDENTIALS",
                 "message": "Email o contraseña incorrectos."

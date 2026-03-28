@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Dolores (Pains) - Transf-AI Platform</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">tailwind.config = {darkMode: "class", theme: {extend: {colors: {primary: "#c9bfff", "background-light": "#f6f6f8", "background-dark": "#151121", "on-surface-variant": "#c9c4d9", tertiary: "#ffb59b", "surface-container-lowest": "#0e0d16", "on-tertiary-fixed": "#380d00", background: "#14121c", "on-primary-container": "#c7bdff", surface: "#14121c", "surface-container-highest": "#35333e", "surface-container-low": "#1c1a24", "on-error": "#690005", secondary: "#c9bfff", "tertiary-fixed": "#ffdbcf", outline: "#938ea2", "secondary-container": "#473a8a", "primary-container": "#5024e0", "primary-fixed-dim": "#c9bfff", "on-primary-fixed-variant": "#4407d6", "on-secondary-fixed": "#1b055d", "on-secondary-container": "#b7aaff", "secondary-fixed-dim": "#c9bfff", "error-container": "#93000a", "primary-fixed": "#e5deff", "on-tertiary-container": "#ffb398", "on-surface": "#e5e0ef", "on-secondary": "#302272", "on-tertiary": "#5c1a00", "surface-container-high": "#2b2933", "surface-variant": "#35333e", "on-error-container": "#ffdad6", "on-primary-fixed": "#1a0063", "tertiary-container": "#942f00", "inverse-on-surface": "#312f3a", "surface-bright": "#3a3843", "outline-variant": "#484556", "surface-dim": "#14121c", "inverse-surface": "#e5e0ef", "surface-container": "#201e28", "on-primary": "#2f009c", "on-tertiary-fixed-variant": "#822800", "surface-tint": "#c9bfff", "on-secondary-fixed-variant": "#473a8a", "on-background": "#e5e0ef", "inverse-primary": "#5d38ed", "tertiary-fixed-dim": "#ffb59b", "secondary-fixed": "#e5deff", error: "#ffb4ab"}, fontFamily: {display: "Be Vietnam Pro", heading: ["Syne", "sans-serif"], body: ["Be Vietnam Pro"], headline: ["Be Vietnam Pro"], label: ["Be Vietnam Pro"]}, borderRadius: {DEFAULT: "0.125rem", lg: "0.25rem", xl: "0.5rem", full: "0.75rem"}}}};</script>
+<style>
+        body { font-family: 'DM Sans', sans-serif; }
+        h1, h2, h3, h4, h5, h6, .font-heading { font-family: 'Syne', sans-serif; }
+        .font-display { font-family: 'Be Vietnam Pro', sans-serif; }
+        
+        /* Custom Scrollbar for panels */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #E5E7EB;
+            border-radius: 4px;
+        }
+        .custom-scrollbar:hover::-webkit-scrollbar-thumb {
+            background-color: #D1D5DB;
+        }
+    </style>
+</head>
+<body class="bg-[#FFFFFF] text-[#111827] h-screen flex flex-col overflow-hidden">
+<!-- Global Navigation -->
+<header class="flex items-center justify-between whitespace-nowrap border-b border-[#E5E7EB] px-8 h-16 shrink-0 bg-[#FFFFFF]">
+<div class="flex items-center gap-3 text-[#111827]">
+<div class="size-5 text-[#111827]">
+<svg fill="none" viewbox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path d="M44 4H30.6666V17.3334H17.3334V30.6666H4V44H44V4Z" fill="currentColor"></path>
+</svg>
+</div>
+<h2 class="font-heading text-xl font-bold tracking-tight">Transf-AI</h2>
+</div>
+<nav class="flex h-full items-center gap-8">
+<a class="flex h-full items-center border-b-2 border-primary text-primary text-sm font-semibold" href="#">Dolores</a>
+<a class="flex h-full items-center border-b-2 border-transparent text-[#6B7280] hover:text-[#111827] text-sm font-medium" href="#">Sistemas</a>
+<a class="flex h-full items-center border-b-2 border-transparent text-[#6B7280] hover:text-[#111827] text-sm font-medium" href="#">Stakeholders</a>
+<a class="flex h-full items-center border-b-2 border-transparent text-[#6B7280] hover:text-[#111827] text-sm font-medium" href="#">Iniciativas</a>
+<a class="flex h-full items-center border-b-2 border-transparent text-[#6B7280] hover:text-[#111827] text-sm font-medium" href="#">Gaps</a>
+<a class="flex h-full items-center border-b-2 border-transparent text-[#6B7280] hover:text-[#111827] text-sm font-medium" href="#">Madurez</a>
+<a class="flex h-full items-center border-b-2 border-transparent text-[#6B7280] hover:text-[#111827] text-sm font-medium" href="#">Cuestionario</a>
+</nav>
+<div class="flex items-center gap-6">
+<button class="flex items-center justify-center rounded border border-[#E5E7EB] h-8 px-4 text-[#111827] text-sm font-semibold hover:bg-[#F8F9FA] transition-colors">
+                Exportar
+            </button>
+<div class="bg-center bg-no-repeat bg-cover rounded-full size-8" data-alt="close-up portrait of professional man in corporate setting" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBtAm1fTHRHC4ia1Gi0BbgfV_CvIkmUfQg3nvu_iM7HcNsRa1CF8aOLkANz5p3M4eMtpQ9XW6pGJx6fVcW_hcDYaCWlgXBwXsRZ2u5FUwMD1_6xiLuiwflpd09l3at936wYhW8fjqgR4Z644YRfc0WvA8cjO4NTAg7bobjPxq6eyj6T7-farcnr1xKwTUoODxh54jZi8BkBwaz_ao1oZDiBUc3soCFV1-vTPVJS6FvpSpahe01M8DHxgcLBVrx93UH1HNmjuJMRQiI");'></div>
+</div>
+</header>
+<!-- Split Workspace Container -->
+<main class="flex flex-1 overflow-hidden">
+<!-- Raw Transcript View (Left) -->
+<section class="w-1/2 h-full flex flex-col bg-[#FFFFFF] border-r border-[#E5E7EB]">
+<div class="flex items-center justify-between px-8 py-4 border-b border-[#E5E7EB] bg-[#F8F9FA] shrink-0">
+<h3 class="font-heading text-lg font-bold text-[#111827]">Entrevista: Dir. Operaciones</h3>
+<span class="text-xs font-medium text-[#6B7280] uppercase tracking-wider">Transcripción Raw</span>
+</div>
+<div class="flex-1 overflow-y-auto px-8 py-6 space-y-8 custom-scrollbar">
+<!-- Dialogue Block -->
+<div class="flex flex-col gap-2">
+<div class="flex items-baseline gap-3">
+<span class="text-sm font-bold text-[#111827]">Consultor</span>
+<span class="text-xs font-medium text-[#6B7280]">10:02 AM</span>
+</div>
+<p class="text-sm text-[#111827] leading-relaxed">
+                        Buenos días Carlos. Para empezar, me gustaría entender un poco mejor cómo está estructurado el proceso actual de facturación. ¿Cuáles dirías que son los principales obstáculos en el día a día?
+                    </p>
+</div>
+<!-- Dialogue Block -->
+<div class="flex flex-col gap-2">
+<div class="flex items-baseline gap-3">
+<span class="text-sm font-bold text-[#111827]">Carlos (Dir. Operaciones)</span>
+<span class="text-xs font-medium text-[#6B7280]">10:04 AM</span>
+</div>
+<p class="text-sm text-[#111827] leading-relaxed group">
+                        Mira, el proceso en sí no es complejo, pero <span class="bg-[#FCE7F3] text-[#BE185D] px-1 rounded-sm cursor-pointer transition-colors hover:bg-[#FBCFE8]">the biggest issue we face is the legacy system bottlenecks</span>. Tenemos un ERP de hace 15 años que no se habla con el CRM nuevo. Esto <span class="bg-[#FCE7F3] text-[#BE185D] px-1 rounded-sm cursor-pointer transition-colors hover:bg-[#FBCFE8]">creates massive data silos across departments</span>, obligando a mi equipo a conciliar datos manualmente en Excel cada cierre de mes.
+                    </p>
+</div>
+<!-- Dialogue Block -->
+<div class="flex flex-col gap-2">
+<div class="flex items-baseline gap-3">
+<span class="text-sm font-bold text-[#111827]">Consultor</span>
+<span class="text-xs font-medium text-[#6B7280]">10:05 AM</span>
+</div>
+<p class="text-sm text-[#111827] leading-relaxed">
+                        How does this affect your reporting capabilities?
+                    </p>
+</div>
+<!-- Dialogue Block -->
+<div class="flex flex-col gap-2">
+<div class="flex items-baseline gap-3">
+<span class="text-sm font-bold text-[#111827]">Carlos (Dir. Operaciones)</span>
+<span class="text-xs font-medium text-[#6B7280]">10:07 AM</span>
+</div>
+<p class="text-sm text-[#111827] leading-relaxed">
+                        Es un desastre. <span class="bg-[#FCE7F3] text-[#BE185D] px-1 rounded-sm cursor-pointer transition-colors hover:bg-[#FBCFE8]">We are always a week behind on accurate metrics</span>. Si Dirección me pide un reporte de rentabilidad por cliente el martes, con suerte lo tengo el viernes. Además, <span class="bg-[#FCE7F3] text-[#BE185D] px-1 rounded-sm cursor-pointer transition-colors hover:bg-[#FBCFE8]">high employee turnover in the data entry team</span> está empeorando las cosas porque la curva de aprendizaje del sistema viejo es muy lenta.
+                    </p>
+</div>
+<!-- Dialogue Block -->
+<div class="flex flex-col gap-2">
+<div class="flex items-baseline gap-3">
+<span class="text-sm font-bold text-[#111827]">Consultor</span>
+<span class="text-xs font-medium text-[#6B7280]">10:10 AM</span>
+</div>
+<p class="text-sm text-[#111827] leading-relaxed">
+                        Entiendo. Y a nivel de infraestructura, ¿quién da soporte a este ERP?
+                    </p>
+</div>
+</div>
+</section>
+<!-- Extracted Pains Table (Right) -->
+<section class="w-1/2 h-full flex flex-col bg-[#F8F9FA]">
+<div class="flex items-center justify-between px-8 py-4 border-b border-[#E5E7EB] bg-[#F8F9FA] shrink-0">
+<div class="flex items-center gap-3">
+<h3 class="font-heading text-lg font-bold text-[#111827]">Dolores Extraídos</h3>
+<span class="flex items-center justify-center bg-[#8B5CF6]/10 text-[#8B5CF6] text-xs font-bold px-2 py-0.5 rounded-sm uppercase tracking-wide">
+<span class="material-symbols-outlined text-[14px] mr-1">auto_awesome</span> AI
+                    </span>
+</div>
+<div class="flex gap-2">
+<button class="p-1.5 text-[#6B7280] hover:text-[#111827] hover:bg-[#E5E7EB] rounded transition-colors">
+<span class="material-symbols-outlined text-xl">filter_list</span>
+</button>
+<button class="p-1.5 text-[#6B7280] hover:text-[#111827] hover:bg-[#E5E7EB] rounded transition-colors">
+<span class="material-symbols-outlined text-xl">more_vert</span>
+</button>
+</div>
+</div>
+<div class="flex-1 overflow-x-auto overflow-y-auto custom-scrollbar bg-[#FFFFFF]">
+<table class="w-full text-left border-collapse whitespace-nowrap">
+<thead class="bg-[#F8F9FA] sticky top-0 z-10 shadow-[0_1px_0_#E5E7EB]">
+<tr>
+<th class="px-6 py-3 text-xs font-bold text-[#6B7280] uppercase tracking-wider w-5/12">Pain Point</th>
+<th class="px-6 py-3 text-xs font-bold text-[#6B7280] uppercase tracking-wider w-2/12">Impact</th>
+<th class="px-6 py-3 text-xs font-bold text-[#6B7280] uppercase tracking-wider w-2/12">Source</th>
+<th class="px-6 py-3 text-xs font-bold text-[#6B7280] uppercase tracking-wider w-2/12">Tags</th>
+<th class="px-6 py-3 text-xs font-bold text-[#6B7280] uppercase tracking-wider w-1/12 text-right">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[#E5E7EB]">
+<!-- Row 1 -->
+<tr class="hover:bg-[#F8F9FA] transition-colors cursor-pointer group">
+<td class="px-6 py-4 whitespace-normal">
+<p class="text-sm font-medium text-[#111827]">Legacy system bottlenecks slowing processing</p>
+<p class="text-xs text-[#6B7280] mt-1 truncate max-w-xs">"the biggest issue we face is the legacy system bottlenecks"</p>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2 py-1 rounded-sm text-xs font-semibold bg-[#FEE2E2] text-[#991B1B]">
+                                    High
+                                </span>
+</td>
+<td class="px-6 py-4">
+<div class="flex items-center gap-2">
+<div class="size-6 rounded-full bg-[#E5E7EB] flex items-center justify-center text-[10px] font-bold text-[#4B5563]">CO</div>
+<span class="text-sm text-[#4B5563]">Dir. Ops</span>
+</div>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2 py-1 rounded border border-[#E5E7EB] text-xs font-medium text-[#4B5563] bg-[#F8F9FA]">
+                                    Tech Debt
+                                </span>
+</td>
+<td class="px-6 py-4 text-right">
+<button class="text-xs font-bold text-primary hover:text-[#3B1BA6] uppercase tracking-wide opacity-0 group-hover:opacity-100 transition-opacity">
+                                    Approve
+                                </button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-[#F8F9FA] transition-colors cursor-pointer group bg-[#F3F4F6]"> <!-- Simulated active state -->
+<td class="px-6 py-4 whitespace-normal">
+<div class="flex items-center gap-2 mb-1">
+<span class="size-2 rounded-full bg-[#10B981]"></span>
+<p class="text-sm font-medium text-[#111827]">Massive data silos across departments</p>
+</div>
+<p class="text-xs text-[#6B7280] truncate max-w-xs">"creates massive data silos across departments"</p>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2 py-1 rounded-sm text-xs font-semibold bg-[#FEE2E2] text-[#991B1B]">
+                                    High
+                                </span>
+</td>
+<td class="px-6 py-4">
+<div class="flex items-center gap-2">
+<div class="size-6 rounded-full bg-[#E5E7EB] flex items-center justify-center text-[10px] font-bold text-[#4B5563]">CO</div>
+<span class="text-sm text-[#4B5563]">Dir. Ops</span>
+</div>
+</td>
+<td class="px-6 py-4">
+<div class="flex gap-1">
+<span class="inline-flex items-center px-2 py-1 rounded border border-[#E5E7EB] text-xs font-medium text-[#4B5563] bg-[#F8F9FA]">
+                                        Data
+                                    </span>
+<span class="inline-flex items-center px-2 py-1 rounded border border-[#E5E7EB] text-xs font-medium text-[#4B5563] bg-[#F8F9FA]">
+                                        Process
+                                    </span>
+</div>
+</td>
+<td class="px-6 py-4 text-right">
+<span class="material-symbols-outlined text-[#10B981] text-xl">check_circle</span>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-[#F8F9FA] transition-colors cursor-pointer group">
+<td class="px-6 py-4 whitespace-normal">
+<p class="text-sm font-medium text-[#111827]">Delayed and inaccurate reporting</p>
+<p class="text-xs text-[#6B7280] mt-1 truncate max-w-xs">"We are always a week behind on accurate metrics"</p>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2 py-1 rounded-sm text-xs font-semibold bg-[#FEF3C7] text-[#92400E]">
+                                    Medium
+                                </span>
+</td>
+<td class="px-6 py-4">
+<div class="flex items-center gap-2">
+<div class="size-6 rounded-full bg-[#E5E7EB] flex items-center justify-center text-[10px] font-bold text-[#4B5563]">CO</div>
+<span class="text-sm text-[#4B5563]">Dir. Ops</span>
+</div>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2 py-1 rounded border border-[#E5E7EB] text-xs font-medium text-[#4B5563] bg-[#F8F9FA]">
+                                    Analytics
+                                </span>
+</td>
+<td class="px-6 py-4 text-right">
+<button class="text-xs font-bold text-primary hover:text-[#3B1BA6] uppercase tracking-wide opacity-0 group-hover:opacity-100 transition-opacity">
+                                    Approve
+                                </button>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-[#F8F9FA] transition-colors cursor-pointer group">
+<td class="px-6 py-4 whitespace-normal">
+<p class="text-sm font-medium text-[#111827]">High turnover in manual entry roles</p>
+<p class="text-xs text-[#6B7280] mt-1 truncate max-w-xs">"high employee turnover in the data entry team"</p>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2 py-1 rounded-sm text-xs font-semibold bg-[#FEF3C7] text-[#92400E]">
+                                    Medium
+                                </span>
+</td>
+<td class="px-6 py-4">
+<div class="flex items-center gap-2">
+<div class="size-6 rounded-full bg-[#E5E7EB] flex items-center justify-center text-[10px] font-bold text-[#4B5563]">CO</div>
+<span class="text-sm text-[#4B5563]">Dir. Ops</span>
+</div>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2 py-1 rounded border border-[#E5E7EB] text-xs font-medium text-[#4B5563] bg-[#F8F9FA]">
+                                    People
+                                </span>
+</td>
+<td class="px-6 py-4 text-right">
+<button class="text-xs font-bold text-primary hover:text-[#3B1BA6] uppercase tracking-wide opacity-0 group-hover:opacity-100 transition-opacity">
+                                    Approve
+                                </button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</body></html>

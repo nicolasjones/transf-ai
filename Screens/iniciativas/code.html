@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+
+<html class="" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Iniciativas - Transf-AI Platform</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700&amp;family=DM+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">tailwind.config = {darkMode: "class", theme: {extend: {colors: {primary: "#005ab4", accent: "#8B5CF6", highlight: "#FCE7F3", "background-light": "#FFFFFF", "background-dark": "#111827", surface: "#f9f9ff", "text-main": "#111827", muted: "#6B7280", success: "#10B981", danger: "#EF4444", warning: "#F59E0B", "on-surface-variant": "#414753", tertiary: "#964400", "surface-container-lowest": "#ffffff", "on-tertiary-fixed": "#321200", background: "#f9f9ff", "on-primary-container": "#fefcff", "surface-container-highest": "#e0e2ec", "surface-container-low": "#f2f3fd", "on-error": "#ffffff", secondary: "#465f89", "tertiary-fixed": "#ffdbc9", outline: "#717785", "secondary-container": "#b7cfff", "primary-container": "#0873df", "primary-fixed-dim": "#aac7ff", "on-primary-fixed-variant": "#00458d", "on-secondary-fixed": "#001b3e", "on-secondary-container": "#405882", "secondary-fixed-dim": "#afc7f7", "error-container": "#ffdad6", "primary-fixed": "#d6e3ff", "on-tertiary-container": "#fffbff", "on-surface": "#181c22", "on-secondary": "#ffffff", "on-tertiary": "#ffffff", "surface-container-high": "#e6e8f1", "surface-variant": "#e0e2ec", "on-error-container": "#93000a", "on-primary-fixed": "#001b3e", "tertiary-container": "#bd5700", "inverse-on-surface": "#eff0fa", "surface-bright": "#f9f9ff", "outline-variant": "#c1c6d5", "surface-dim": "#d8dae3", "inverse-surface": "#2d3038", "surface-container": "#ecedf7", "on-primary": "#ffffff", "on-tertiary-fixed-variant": "#763400", "surface-tint": "#005db8", "on-secondary-fixed-variant": "#2e4770", "on-background": "#181c22", "inverse-primary": "#aac7ff", "tertiary-fixed-dim": "#ffb68c", "secondary-fixed": "#d6e3ff", error: "#ba1a1a"}, fontFamily: {display: "Inter", body: ["Inter"], headline: ["Inter"], label: ["Inter"]}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}}}};</script>
+<style>
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: #FFFFFF;
+            color: #111827;
+        }
+        h1, h2, h3, h4, h5, h6, .font-heading {
+            font-family: 'Syne', sans-serif;
+        }
+        .text-small {
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        /* Custom Scrollbar for Kanban */
+        .kanban-scroll::-webkit-scrollbar {
+            height: 6px;
+        }
+        .kanban-scroll::-webkit-scrollbar-track {
+            background: #F8F9FA;
+        }
+        .kanban-scroll::-webkit-scrollbar-thumb {
+            background: #E5E7EB;
+            border-radius: 4px;
+        }
+        .kanban-scroll::-webkit-scrollbar-thumb:hover {
+            background: #D1D5DB;
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen overflow-hidden bg-background-light">
+<!-- Top Navigation Bar -->
+<header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-gray-200 px-6 py-0 h-16 bg-white shrink-0 z-10">
+<div class="flex items-center gap-4 text-text-main">
+<div class="size-6 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined" style="font-size: 24px;">bolt</span>
+</div>
+<h1 class="font-heading text-xl font-bold leading-none tracking-tight">Transf-AI</h1>
+</div>
+<div class="flex flex-1 justify-end items-center gap-8">
+<nav class="flex items-center h-full">
+<a class="text-muted text-sm font-medium leading-normal px-4 h-16 flex items-center border-b-2 border-transparent hover:text-text-main transition-colors" href="#">Dolores</a>
+<a class="text-muted text-sm font-medium leading-normal px-4 h-16 flex items-center border-b-2 border-transparent hover:text-text-main transition-colors" href="#">Sistemas</a>
+<a class="text-muted text-sm font-medium leading-normal px-4 h-16 flex items-center border-b-2 border-transparent hover:text-text-main transition-colors" href="#">Stakeholders</a>
+<a class="text-primary text-sm font-medium leading-normal px-4 h-16 flex items-center border-b-2 border-primary bg-gray-50/50" href="#">Iniciativas</a>
+<a class="text-muted text-sm font-medium leading-normal px-4 h-16 flex items-center border-b-2 border-transparent hover:text-text-main transition-colors" href="#">Gaps</a>
+<a class="text-muted text-sm font-medium leading-normal px-4 h-16 flex items-center border-b-2 border-transparent hover:text-text-main transition-colors" href="#">Madurez</a>
+<a class="text-muted text-sm font-medium leading-normal px-4 h-16 flex items-center border-b-2 border-transparent hover:text-text-main transition-colors" href="#">Cuestionario</a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="flex items-center justify-center h-8 px-4 border border-primary text-primary text-sm font-semibold rounded hover:bg-gray-50 transition-colors">
+                    Exportar
+                </button>
+<div class="size-8 rounded-full bg-gray-200 border border-gray-300 overflow-hidden">
+<img alt="Profile" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCNmMwS5OG3kYbYW71PdbJzOgfmgaZLAx3Nxy8WPqtm_NRnlg2AvGZhVJ9IeWwsuyfUSOv7eIlAvLQfaTUehM3J8NQcekmi-GYCY9zdm6-SQ9_IFKr0VygfICr0F2squHsxQZcCuSH4n3Qpuu7CiH91Q4XZuRYxM6uEsheDR50eNS4hPtP98cpDHiNseos5xizXC6gcMGWXr7u0r3Q53zFOjvzQcTKgHhi_rGsy6Za5fPv-nHusaMC13nGuM4WvZaaFmsqqYjX6Q6s"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 flex flex-col min-h-0 relative">
+<!-- Header Actions -->
+<div class="flex items-center justify-between px-8 py-4 shrink-0 bg-white border-b border-gray-100">
+<div>
+<h2 class="font-heading text-2xl font-bold text-text-main">Roadmap de Iniciativas</h2>
+<p class="text-muted text-sm mt-1">Priorice proyectos de transformación basados en esfuerzo y ROI proyectado por IA.</p>
+</div>
+<button class="flex items-center gap-2 bg-primary text-white px-4 py-2 rounded text-sm font-semibold hover:bg-primary/90 transition-colors">
+<span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+                Nueva Iniciativa
+            </button>
+</div>
+<!-- Kanban Board Area -->
+<div class="flex-1 flex gap-6 px-8 py-6 overflow-x-auto overflow-y-hidden kanban-scroll bg-white">
+<!-- Column 1: Quick Wins -->
+<div class="flex flex-col w-[350px] shrink-0 bg-surface rounded border border-gray-200 flex-1 min-h-0">
+<div class="p-3 border-b border-gray-200 flex justify-between items-center bg-gray-50/80 rounded-t">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-success"></div>
+<h3 class="font-bold text-sm text-text-main uppercase tracking-wider">Quick Wins</h3>
+</div>
+<span class="bg-gray-200 text-text-main text-xs font-bold px-2 py-0.5 rounded">2</span>
+</div>
+<div class="p-3 flex-1 overflow-y-auto flex flex-col gap-3">
+<!-- Card 1 -->
+<div class="bg-white border border-gray-200 p-3 rounded shadow-sm hover:border-primary/30 cursor-grab active:cursor-grabbing group transition-all relative">
+<div class="flex justify-between items-start mb-2">
+<span class="text-xs font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded">Automatización</span>
+<button class="text-muted hover:text-text-main opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined" style="font-size: 16px;">more_vert</span>
+</button>
+</div>
+<h4 class="font-bold text-sm text-text-main mb-1">RPA en Cuentas por Pagar</h4>
+<p class="text-xs text-muted mb-3 line-clamp-2">Automatización de la conciliación de facturas de proveedores recurrentes.</p>
+<div class="flex items-center justify-between mt-auto pt-2 border-t border-gray-100">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-muted" style="font-size: 14px;">schedule</span>
+<span class="text-xs font-medium text-text-main">3-6 Semanas</span>
+</div>
+<div class="flex items-center gap-1 bg-accent/10 text-accent px-1.5 py-0.5 rounded border border-accent/20">
+<span class="material-symbols-outlined" style="font-size: 12px;">auto_awesome</span>
+<span class="text-xs font-bold">+180% ROI</span>
+</div>
+</div>
+<!-- Effort bar -->
+<div class="w-full bg-gray-100 h-1 mt-3 rounded-full overflow-hidden">
+<div class="bg-success h-full" style="width: 20%;"></div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-white border border-gray-200 p-3 rounded shadow-sm hover:border-primary/30 cursor-grab active:cursor-grabbing group transition-all relative">
+<div class="flex justify-between items-start mb-2">
+<span class="text-xs font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded">Datos</span>
+<button class="text-muted hover:text-text-main opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined" style="font-size: 16px;">more_vert</span>
+</button>
+</div>
+<h4 class="font-bold text-sm text-text-main mb-1">Dashboard Unificado de Ventas</h4>
+<p class="text-xs text-muted mb-3 line-clamp-2">Consolidación de métricas de CRM y ERP en una única vista gerencial.</p>
+<div class="flex items-center justify-between mt-auto pt-2 border-t border-gray-100">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-muted" style="font-size: 14px;">schedule</span>
+<span class="text-xs font-medium text-text-main">2 Meses</span>
+</div>
+<div class="flex items-center gap-1 bg-accent/10 text-accent px-1.5 py-0.5 rounded border border-accent/20">
+<span class="material-symbols-outlined" style="font-size: 12px;">auto_awesome</span>
+<span class="text-xs font-bold">+95% ROI</span>
+</div>
+</div>
+<!-- Effort bar -->
+<div class="w-full bg-gray-100 h-1 mt-3 rounded-full overflow-hidden">
+<div class="bg-warning h-full" style="width: 40%;"></div>
+</div>
+</div>
+</div>
+<div class="p-2 border-t border-gray-200">
+<button class="w-full py-1.5 flex items-center justify-center gap-1 text-muted hover:text-text-main hover:bg-gray-100 rounded text-sm transition-colors">
+<span class="material-symbols-outlined" style="font-size: 16px;">add</span> Agregar
+                    </button>
+</div>
+</div>
+<!-- Column 2: Strategic -->
+<div class="flex flex-col w-[350px] shrink-0 bg-surface rounded border border-gray-200 flex-1 min-h-0">
+<div class="p-3 border-b border-gray-200 flex justify-between items-center bg-gray-50/80 rounded-t">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-primary"></div>
+<h3 class="font-bold text-sm text-text-main uppercase tracking-wider">Estratégicas</h3>
+</div>
+<span class="bg-gray-200 text-text-main text-xs font-bold px-2 py-0.5 rounded">1</span>
+</div>
+<div class="p-3 flex-1 overflow-y-auto flex flex-col gap-3">
+<!-- Card 3 -->
+<div class="bg-white border border-gray-200 p-3 rounded shadow-sm hover:border-primary/30 cursor-grab active:cursor-grabbing group transition-all relative border-l-2 border-l-primary">
+<div class="flex justify-between items-start mb-2">
+<span class="text-xs font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded">Infraestructura</span>
+<button class="text-muted hover:text-text-main opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined" style="font-size: 16px;">more_vert</span>
+</button>
+</div>
+<h4 class="font-bold text-sm text-text-main mb-1">Cloud Migration Phase 1</h4>
+<p class="text-xs text-muted mb-3 line-clamp-2">Migración de sistemas legados de RRHH y finanzas a infraestructura AWS.</p>
+<div class="flex items-center justify-between mt-auto pt-2 border-t border-gray-100">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-muted" style="font-size: 14px;">schedule</span>
+<span class="text-xs font-medium text-text-main">6-8 Meses</span>
+</div>
+<div class="flex items-center gap-1 bg-accent/10 text-accent px-1.5 py-0.5 rounded border border-accent/20">
+<span class="material-symbols-outlined" style="font-size: 12px;">auto_awesome</span>
+<span class="text-xs font-bold">+210% ROI</span>
+</div>
+</div>
+<!-- Effort bar -->
+<div class="w-full bg-gray-100 h-1 mt-3 rounded-full overflow-hidden flex">
+<div class="bg-danger h-full" style="width: 80%;"></div>
+</div>
+<div class="text-[10px] text-muted text-right mt-1">Esfuerzo: Alto</div>
+</div>
+</div>
+<div class="p-2 border-t border-gray-200">
+<button class="w-full py-1.5 flex items-center justify-center gap-1 text-muted hover:text-text-main hover:bg-gray-100 rounded text-sm transition-colors">
+<span class="material-symbols-outlined" style="font-size: 16px;">add</span> Agregar
+                    </button>
+</div>
+</div>
+<!-- Column 3: Long-term -->
+<div class="flex flex-col w-[350px] shrink-0 bg-surface rounded border border-gray-200 flex-1 min-h-0">
+<div class="p-3 border-b border-gray-200 flex justify-between items-center bg-gray-50/80 rounded-t">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-muted"></div>
+<h3 class="font-bold text-sm text-text-main uppercase tracking-wider">Largo Plazo</h3>
+</div>
+<span class="bg-gray-200 text-text-main text-xs font-bold px-2 py-0.5 rounded">0</span>
+</div>
+<div class="p-3 flex-1 overflow-y-auto flex flex-col gap-3">
+<!-- Empty State -->
+<div class="h-24 border-2 border-dashed border-gray-200 rounded flex flex-col items-center justify-center text-muted">
+<span class="material-symbols-outlined mb-1" style="font-size: 20px;">inventory_2</span>
+<span class="text-xs">Arrastra iniciativas aquí</span>
+</div>
+</div>
+<div class="p-2 border-t border-gray-200">
+<button class="w-full py-1.5 flex items-center justify-center gap-1 text-muted hover:text-text-main hover:bg-gray-100 rounded text-sm transition-colors">
+<span class="material-symbols-outlined" style="font-size: 16px;">add</span> Agregar
+                    </button>
+</div>
+</div>
+<!-- Spacer for scrolling -->
+<div class="w-4 shrink-0"></div>
+</div>
+</main>
+<!-- Bottom ROI Calculator Panel -->
+<div class="bg-surface border-t border-gray-200 shrink-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] relative z-20">
+<!-- Panel Handle / Header -->
+<div class="px-6 py-2 border-b border-gray-200 flex justify-between items-center bg-white cursor-pointer hover:bg-gray-50 transition-colors">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" style="font-size: 18px;">calculate</span>
+<h3 class="font-bold text-sm text-text-main">Calculadora de Impacto &amp; ROI</h3>
+<span class="text-xs text-muted ml-2 px-2 py-0.5 bg-gray-100 rounded">Modo: Estratégicas Activas</span>
+</div>
+<button class="text-muted hover:text-text-main">
+<span class="material-symbols-outlined" style="font-size: 20px;">expand_more</span>
+</button>
+</div>
+<!-- Calculator Content -->
+<div class="p-6 flex flex-col lg:flex-row gap-8 items-start">
+<!-- Inputs Area -->
+<div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 w-full">
+<!-- Input 1 -->
+<div class="flex flex-col gap-2">
+<div class="flex justify-between items-center">
+<label class="text-sm font-semibold text-text-main">Costo Promedio de Implementación</label>
+<span class="text-sm font-bold text-text-main">$150,000</span>
+</div>
+<div class="relative w-full h-4 flex items-center">
+<input class="w-full h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary" max="500000" min="10000" type="range" value="150000"/>
+</div>
+<div class="flex justify-between text-xs text-muted">
+<span>$10k</span>
+<span>$500k</span>
+</div>
+</div>
+<!-- Input 2 -->
+<div class="flex flex-col gap-2">
+<div class="flex justify-between items-center">
+<label class="text-sm font-semibold text-text-main">Tiempo Esperado (Meses)</label>
+<span class="text-sm font-bold text-text-main">8 Meses</span>
+</div>
+<div class="relative w-full h-4 flex items-center">
+<input class="w-full h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary" max="24" min="1" type="range" value="8"/>
+</div>
+<div class="flex justify-between text-xs text-muted">
+<span>1m</span>
+<span>24m</span>
+</div>
+</div>
+<!-- Input 3 -->
+<div class="flex flex-col gap-2">
+<div class="flex justify-between items-center">
+<label class="text-sm font-semibold text-text-main">Asignación de Recursos Internos</label>
+<span class="text-sm font-bold text-text-main">40%</span>
+</div>
+<div class="relative w-full h-4 flex items-center">
+<input class="w-full h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary" max="100" min="0" type="range" value="40"/>
+</div>
+<div class="flex justify-between text-xs text-muted">
+<span>0%</span>
+<span>100%</span>
+</div>
+</div>
+<!-- Toggle/Select Area -->
+<div class="flex items-center justify-between pt-2">
+<div class="flex flex-col gap-1">
+<label class="text-sm font-semibold text-text-main">Incluir Ahorro Operativo</label>
+<p class="text-xs text-muted">Suma eficiencia de procesos al ROI</p>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox" value=""/>
+<div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+<!-- Divider -->
+<div class="hidden lg:block w-px h-32 bg-gray-200"></div>
+<!-- Outputs Area -->
+<div class="w-full lg:w-[350px] shrink-0 bg-white p-4 rounded border border-gray-200 flex flex-col justify-center">
+<div class="flex items-center justify-between mb-4 pb-4 border-b border-gray-100">
+<div>
+<p class="text-xs text-muted font-medium mb-1">ROI Total Proyectado</p>
+<div class="flex items-baseline gap-2">
+<h2 class="font-heading text-3xl font-bold text-primary">210%</h2>
+<span class="text-xs text-success font-bold flex items-center">
+<span class="material-symbols-outlined" style="font-size: 14px;">arrow_upward</span> 15%
+                            </span>
+</div>
+</div>
+<div class="size-10 rounded bg-accent/10 flex items-center justify-center text-accent">
+<span class="material-symbols-outlined" style="font-size: 24px;">auto_awesome</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div>
+<p class="text-[11px] text-muted font-medium uppercase tracking-wider mb-1">Payback Period</p>
+<p class="text-sm font-bold text-text-main">14 Meses</p>
+</div>
+<div>
+<p class="text-[11px] text-muted font-medium uppercase tracking-wider mb-1">Valor Presente Neto</p>
+<p class="text-sm font-bold text-success">+$315,000</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</body></html>

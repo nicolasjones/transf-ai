@@ -290,6 +290,7 @@ components:
     # ── Pipeline ──────────────────────────────────────────────────────────────
     RunPipelineRequest:
       type: object
+      required: []
       properties:
         transcripcion_ids:
           type: array

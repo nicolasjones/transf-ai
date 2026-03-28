@@ -63,13 +63,18 @@ async def pipeline_progress_ws(websocket: WebSocket, job_id: str):
         await pubsub.subscribe(f"job:{job_id}")
 
         # Heartbeat y listener en paralelo
+        stop_event = asyncio.Event()
+
         async def heartbeat():
-            while True:
-                await asyncio.sleep(30)
+            while not stop_event.is_set():
+                try:
+                    await asyncio.wait_for(asyncio.shield(stop_event.wait()), timeout=30)
+                except asyncio.TimeoutError:
+                    pass
+                if stop_event.is_set():
+                    break
                 if websocket.client_state == WebSocketState.CONNECTED:
                     await websocket.send_json({"type": "heartbeat"})
-                else:
-                    break
 
         async def listen_progress():
             async for message in pubsub.listen():
@@ -85,6 +90,7 @@ async def pipeline_progress_ws(websocket: WebSocket, job_id: str):
                 # Cerrar cuando el job termina
                 if data.get("type") in ["completed", "error"]:
                     break
+            stop_event.set()  # Cancela el heartbeat cuando el listener termina
 
         # Correr ambas corutinas con timeout global
         try:

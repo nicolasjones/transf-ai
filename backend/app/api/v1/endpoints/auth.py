@@ -3,12 +3,14 @@ app/api/v1/endpoints/auth.py — Autenticación: email/password + Google OAuth
 """
 
 import os
-from fastapi import APIRouter, Depends, Request, HTTPException
+from fastapi import APIRouter, Depends, Request, HTTPException, Response
 from pydantic import BaseModel, EmailStr
 from sqlalchemy.orm import Session
 
+from app.core.auth import get_current_user
 from app.core.database import get_db
 from app.core.security import limiter, RATE_LIMITS
+from app.models.db import UserDB
 from app.services.auth_service import AuthService
 
 router = APIRouter()
@@ -52,15 +54,15 @@ def _build_auth_response(user, service: AuthService) -> AuthResponse:
 
 @router.post("/register", response_model=AuthResponse, status_code=201)
 @limiter.limit(RATE_LIMITS["auth_login"])
-async def register(body: RegisterRequest, request: Request, db: Session = Depends(get_db)):
+async def register(body: RegisterRequest, request: Request, response: Response, db: Session = Depends(get_db)):
     service = AuthService(db)
     user = service.register(email=body.email, password=body.password, name=body.name)
     return _build_auth_response(user, service)
 
 
 @router.post("/login", response_model=AuthResponse)
-@limiter.limit(RATE_LIMITS["auth_login"])
-async def login(body: LoginRequest, request: Request, db: Session = Depends(get_db)):
+# @limiter.limit(RATE_LIMITS["auth_login"])
+async def login(body: LoginRequest, request: Request, response: Response, db: Session = Depends(get_db)):
     service = AuthService(db)
     user = service.login(email=body.email, password=body.password)
     return _build_auth_response(user, service)
@@ -68,18 +70,20 @@ async def login(body: LoginRequest, request: Request, db: Session = Depends(get_
 
 @router.post("/google", response_model=AuthResponse)
 @limiter.limit(RATE_LIMITS["auth_google"])
-async def google_login(body: GoogleAuthRequest, request: Request, db: Session = Depends(get_db)):
+async def google_login(body: GoogleAuthRequest, request: Request, response: Response, db: Session = Depends(get_db)):
     service = AuthService(db)
     user = service.google_login(id_token=body.id_token)
     return _build_auth_response(user, service)
 
 
 @router.get("/me")
-async def me(db: Session = Depends(get_db)):
-    from app.core.auth import get_current_user
-    from fastapi import Depends as D
-    # handled via dependency injection in routes that need auth
-    pass
+async def me(current_user: UserDB = Depends(get_current_user)):
+    return {
+        "id": current_user.id,
+        "email": current_user.email,
+        "name": current_user.name,
+        "avatar_url": current_user.avatar_url,
+    }
 
 
 @router.post("/logout", status_code=204)

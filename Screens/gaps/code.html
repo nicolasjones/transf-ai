@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+
+<html class="" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Transf-AI - Gaps Analysis</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">tailwind.config = {darkMode: "class", theme: {extend: {colors: {primary: "#005ab4", "background-light": "#f6f6f8", "background-dark": "#151121", "on-surface-variant": "#414753", tertiary: "#964400", "surface-container-lowest": "#ffffff", "on-tertiary-fixed": "#321200", background: "#f9f9ff", "on-primary-container": "#fefcff", surface: "#f9f9ff", "surface-container-highest": "#e0e2ec", "surface-container-low": "#f2f3fd", "on-error": "#ffffff", secondary: "#465f89", "tertiary-fixed": "#ffdbc9", outline: "#717785", "secondary-container": "#b7cfff", "primary-container": "#0873df", "primary-fixed-dim": "#aac7ff", "on-primary-fixed-variant": "#00458d", "on-secondary-fixed": "#001b3e", "on-secondary-container": "#405882", "secondary-fixed-dim": "#afc7f7", "error-container": "#ffdad6", "primary-fixed": "#d6e3ff", "on-tertiary-container": "#fffbff", "on-surface": "#181c22", "on-secondary": "#ffffff", "on-tertiary": "#ffffff", "surface-container-high": "#e6e8f1", "surface-variant": "#e0e2ec", "on-error-container": "#93000a", "on-primary-fixed": "#001b3e", "tertiary-container": "#bd5700", "inverse-on-surface": "#eff0fa", "surface-bright": "#f9f9ff", "outline-variant": "#c1c6d5", "surface-dim": "#d8dae3", "inverse-surface": "#2d3038", "surface-container": "#ecedf7", "on-primary": "#ffffff", "on-tertiary-fixed-variant": "#763400", "surface-tint": "#005db8", "on-secondary-fixed-variant": "#2e4770", "on-background": "#181c22", "inverse-primary": "#aac7ff", "tertiary-fixed-dim": "#ffb68c", "secondary-fixed": "#d6e3ff", error: "#ba1a1a"}, fontFamily: {display: "Inter", headline: ["Inter"], body: ["Inter"], label: ["Inter"]}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}}}};</script>
+<style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-background-light text-gray-900 min-h-screen flex flex-col antialiased">
+<!-- Shared TopNavBar -->
+<div class="relative flex h-auto w-full flex-col bg-[#f9f8fb] group/design-root overflow-x-hidden" style='font-family: "Be Vietnam Pro", "Noto Sans", sans-serif;'>
+<div class="layout-container flex h-full grow flex-col w-full">
+<div class="px-4 lg:px-10 flex flex-1 justify-center py-0 border-b border-solid border-b-[#eae8f3]">
+<div class="layout-content-container flex flex-col w-full max-w-7xl flex-1">
+<header class="flex items-center justify-between whitespace-nowrap py-3">
+<div class="flex items-center gap-4 text-[#110e1b]">
+<div class="size-6 text-primary">
+<svg fill="none" viewbox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path clip-rule="evenodd" d="M39.475 21.6262C40.358 21.4363 40.6863 21.5589 40.7581 21.5934C40.7876 21.655 40.8547 21.857 40.8082 22.3336C40.7408 23.0255 40.4502 24.0046 39.8572 25.2301C38.6799 27.6631 36.5085 30.6631 33.5858 33.5858C30.6631 36.5085 27.6632 38.6799 25.2301 39.8572C24.0046 40.4502 23.0255 40.7407 22.3336 40.8082C21.8571 40.8547 21.6551 40.7875 21.5934 40.7581C21.5589 40.6863 21.4363 40.358 21.6262 39.475C21.8562 38.4054 22.4689 36.9657 23.5038 35.2817C24.7575 33.2417 26.5497 30.9744 28.7621 28.762C30.9744 26.5497 33.2417 24.7574 35.2817 23.5037C36.9657 22.4689 38.4054 21.8562 39.475 21.6262ZM4.41189 29.2403L18.7597 43.5881C19.8813 44.7097 21.4027 44.9179 22.7217 44.7893C24.0585 44.659 25.5148 44.1631 26.9723 43.4579C29.9052 42.0387 33.2618 39.5667 36.4142 36.4142C39.5667 33.2618 42.0387 29.9052 43.4579 26.9723C44.1631 25.5148 44.659 24.0585 44.7893 22.7217C44.9179 21.4027 44.7097 19.8813 43.5881 18.7597L29.2403 4.41187C27.8527 3.02428 25.8765 3.02573 24.2861 3.36776C22.6081 3.72863 20.7334 4.58419 18.8396 5.74801C16.4978 7.18716 13.9881 9.18353 11.5858 11.5858C9.18354 13.988 7.18717 16.4978 5.74802 18.8396C4.58421 20.7334 3.72865 22.6081 3.36778 24.2861C3.02574 25.8765 3.02429 27.8527 4.41189 29.2403Z" fill="currentColor" fill-rule="evenodd"></path>
+</svg>
+</div>
+<h2 class="text-[#110e1b] text-xl font-bold leading-tight tracking-[-0.015em]">Transf-AI</h2>
+</div>
+<div class="flex flex-1 justify-end gap-8">
+<div class="hidden md:flex items-center gap-8">
+<a class="text-gray-500 hover:text-gray-900 text-sm font-medium leading-normal transition-colors" href="#">Dolores</a>
+<a class="text-gray-500 hover:text-gray-900 text-sm font-medium leading-normal transition-colors" href="#">Sistemas</a>
+<a class="text-gray-500 hover:text-gray-900 text-sm font-medium leading-normal transition-colors" href="#">Stakeholders</a>
+<a class="text-gray-500 hover:text-gray-900 text-sm font-medium leading-normal transition-colors" href="#">Iniciativas</a>
+<div class="relative flex flex-col justify-center h-full">
+<a class="text-primary text-sm font-bold leading-normal" href="#">Gaps</a>
+<div class="absolute bottom-[-16px] left-0 right-0 h-0.5 bg-primary rounded-t-sm"></div>
+</div>
+<a class="text-gray-500 hover:text-gray-900 text-sm font-medium leading-normal transition-colors" href="#">Madurez</a>
+<a class="text-gray-500 hover:text-gray-900 text-sm font-medium leading-normal transition-colors" href="#">Cuestionario</a>
+</div>
+<div class="flex items-center gap-4">
+<button class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded h-9 px-4 border border-primary text-primary hover:bg-primary/5 transition-colors text-sm font-bold leading-normal tracking-[0.015em]">
+<span class="truncate">Exportar</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-gray-200 overflow-hidden border border-gray-300">
+<img alt="User Profile" class="w-full h-full object-cover" data-alt="close-up portrait of professional man with short dark hair in crisp lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_FU3XW3yNlquwHPT7nBK8Y3mmaP0xmerM6fIydqzfG2pw9Cudk2M5yVZMFPyYWgBg2AIOThfw3iX6grKPmZjrtznKngSPmtlc1dEPNc-Corg371h8Lj-TNWDm_tzAvyjRx2Z0Y4ib6zT9cBphh_i4M4m7s6cYCK0qahYTis00WEBy-eOnQ1KfKVzRaNfJQG5iBlWzPFXOIbdyIb6CY4_XXjC803Kp3LiSAdgawJLrCoMNyAe5c_OXYIw205fbW_imZVktaQQ_LaU"/>
+</div>
+</div>
+</div>
+</header>
+</div>
+</div>
+</div>
+</div>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-7xl mx-auto px-4 lg:px-10 py-8 flex flex-col gap-6">
+<!-- Header Section -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-gray-200">
+<div class="flex flex-col gap-2">
+<h1 class="text-gray-900 text-3xl font-bold leading-tight tracking-tight font-display">Gaps Analysis</h1>
+<p class="text-gray-500 text-base font-normal">Current vs. future state capability comparison</p>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-3 bg-white px-4 py-2 rounded border border-gray-200 shadow-sm">
+<span class="material-symbols-outlined text-red-600" style="font-variation-settings: 'FILL' 1;">error</span>
+<div class="flex flex-col">
+<span class="text-xs text-gray-500 font-medium uppercase tracking-wider">Critical Gaps</span>
+<span class="text-lg font-bold text-gray-900 leading-none mt-0.5">12</span>
+</div>
+</div>
+<div class="flex items-center gap-3 bg-white px-4 py-2 rounded border border-gray-200 shadow-sm">
+<span class="material-symbols-outlined text-orange-500" style="font-variation-settings: 'FILL' 1;">warning</span>
+<div class="flex flex-col">
+<span class="text-xs text-gray-500 font-medium uppercase tracking-wider">Moderate Gaps</span>
+<span class="text-lg font-bold text-gray-900 leading-none mt-0.5">8</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Filters & Controls -->
+<div class="flex items-center justify-between w-full bg-white p-3 rounded border border-gray-200">
+<div class="flex items-center gap-2">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">search</span>
+<input class="pl-9 pr-4 py-1.5 text-sm border-gray-200 rounded focus:ring-primary focus:border-primary w-64 bg-gray-50" placeholder="Search capabilities..." type="text"/>
+</div>
+<div class="h-6 w-px bg-gray-200 mx-2"></div>
+<button class="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 rounded transition-colors">
+<span class="material-symbols-outlined text-sm">filter_list</span>
+                    Filter
+                </button>
+</div>
+<div class="flex items-center gap-4 text-sm">
+<span class="text-gray-500 font-medium">Sort by:</span>
+<select class="border-transparent bg-transparent text-gray-900 font-medium focus:ring-0 cursor-pointer py-1 pl-0 pr-6">
+<option>Severity (High to Low)</option>
+<option>Severity (Low to High)</option>
+<option>Capability Name</option>
+</select>
+</div>
+</div>
+<!-- Accordion List -->
+<div class="flex flex-col gap-3">
+<!-- Item 1: High Severity (Expanded) -->
+<div class="bg-white rounded border border-gray-200 shadow-sm overflow-hidden flex flex-col border-l-4 border-l-red-600 transition-all duration-200">
+<!-- Header -->
+<button class="w-full flex items-center justify-between p-4 bg-white hover:bg-gray-50 transition-colors cursor-pointer text-left">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-gray-400 transition-transform rotate-180">expand_more</span>
+<div class="flex flex-col">
+<h3 class="text-gray-900 font-bold text-base">Legacy ERP Integration</h3>
+<span class="text-xs text-gray-500 mt-0.5 flex items-center gap-2">
+<span class="px-2 py-0.5 bg-red-50 text-red-700 rounded-sm font-semibold uppercase tracking-wider text-[10px]">High Severity</span>
+<span>• Data Architecture</span>
+</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-purple-50 text-purple-700 text-xs font-semibold">
+<span class="material-symbols-outlined text-[14px]">auto_awesome</span>
+                            AI Identified
+                        </span>
+</div>
+</button>
+<!-- Content (Expanded) -->
+<div class="border-t border-gray-100 bg-gray-50/50 p-6 flex flex-col lg:flex-row gap-6">
+<!-- Current State -->
+<div class="flex-1 flex flex-col gap-3">
+<h4 class="text-sm font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-gray-400"></span>
+                            Current State
+                        </h4>
+<div class="bg-white p-4 rounded border border-gray-200 text-sm text-gray-600 leading-relaxed shadow-sm min-h-[120px]">
+                            Core financial and operational data is locked in a monolithic on-premise ERP system from 2008. Integrations with CRM and newer SaaS tools are handled via fragile nightly batch CSV exports. Real-time inventory visibility is currently impossible, leading to frequent stock-outs and customer dissatisfaction.
+                        </div>
+</div>
+<!-- Separator (Desktop) -->
+<div class="hidden lg:flex flex-col items-center justify-center w-8">
+<div class="h-full w-px bg-gray-200"></div>
+<div class="bg-white border border-gray-200 rounded-full p-1 my-2 z-10 shadow-sm">
+<span class="material-symbols-outlined text-gray-400 text-sm">arrow_forward</span>
+</div>
+<div class="h-full w-px bg-gray-200"></div>
+</div>
+<!-- Separator (Mobile) -->
+<div class="flex lg:hidden items-center justify-center py-2">
+<span class="material-symbols-outlined text-gray-400 rotate-90">arrow_forward</span>
+</div>
+<!-- Future State -->
+<div class="flex-1 flex flex-col gap-3">
+<h4 class="text-sm font-bold text-primary uppercase tracking-wider flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+                            Future State
+                        </h4>
+<div class="bg-white p-4 rounded border border-primary/20 text-sm text-gray-800 leading-relaxed shadow-sm min-h-[120px] ring-1 ring-primary/5">
+                            Transition to a cloud-native, API-first architecture. Implementation of an enterprise service bus (ESB) or iPaaS solution to mediate real-time data flow between the upgraded ERP module and edge systems. Inventory queries will resolve in sub-second latency, enabling dynamic e-commerce fulfillment.
+                        </div>
+</div>
+</div>
+</div>
+<!-- Item 2: Medium Severity (Collapsed) -->
+<div class="bg-white rounded border border-gray-200 shadow-sm overflow-hidden flex flex-col border-l-[3px] border-l-orange-500 transition-all duration-200">
+<button class="w-full flex items-center justify-between p-4 bg-white hover:bg-gray-50 transition-colors cursor-pointer text-left">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-gray-400 transition-transform">expand_more</span>
+<div class="flex flex-col">
+<h3 class="text-gray-900 font-bold text-base">Customer 360 View</h3>
+<span class="text-xs text-gray-500 mt-0.5 flex items-center gap-2">
+<span class="px-2 py-0.5 bg-orange-50 text-orange-700 rounded-sm font-semibold uppercase tracking-wider text-[10px]">Moderate</span>
+<span>• Analytics &amp; Insights</span>
+</span>
+</div>
+</div>
+</button>
+</div>
+<!-- Item 3: Low Severity (Collapsed) -->
+<div class="bg-white rounded border border-gray-200 shadow-sm overflow-hidden flex flex-col border-l-2 border-l-green-500 transition-all duration-200">
+<button class="w-full flex items-center justify-between p-4 bg-white hover:bg-gray-50 transition-colors cursor-pointer text-left">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-gray-400 transition-transform">expand_more</span>
+<div class="flex flex-col">
+<h3 class="text-gray-900 font-bold text-base">Automated QA Testing</h3>
+<span class="text-xs text-gray-500 mt-0.5 flex items-center gap-2">
+<span class="px-2 py-0.5 bg-green-50 text-green-700 rounded-sm font-semibold uppercase tracking-wider text-[10px]">Low</span>
+<span>• DevOps &amp; Delivery</span>
+</span>
+</div>
+</div>
+</button>
+</div>
+</div>
+</main>
+</body></html>

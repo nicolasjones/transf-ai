@@ -3,7 +3,7 @@ app/api/v1/endpoints/questions.py — Cuestionario del proyecto
 """
 
 import uuid
-from fastapi import APIRouter, Depends, HTTPException, Request, Query
+from fastapi import APIRouter, Depends, HTTPException, Request, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from typing import Optional
@@ -85,6 +85,7 @@ async def add_question(
 async def generate_questions(
     proyecto_id: str,
     request: Request,
+    response: Response,
     current_user: UserDB = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):

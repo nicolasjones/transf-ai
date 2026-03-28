@@ -53,5 +53,6 @@ async def get_diagnosis(
         "validacion":    parse(diagnostico.validacion_json),
         "orquestador":   parse(diagnostico.orquestador_json),
         "madurez":       parse(diagnostico.madurez_json),
+        "cuestionario":  parse(diagnostico.cuestionario_json),
         "generated_at":  diagnostico.generated_at.isoformat(),
     }

@@ -10,7 +10,7 @@ Reglas de portabilidad SQLite ↔ PostgreSQL:
 
 import uuid
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum as PyEnum
 
 from sqlalchemy import (
@@ -29,7 +29,7 @@ def gen_uuid() -> str:
 
 
 def now() -> datetime:
-    return datetime.utcnow()
+    return datetime.now(timezone.utc)
 
 
 # ─── Enums ────────────────────────────────────────────────────────────────────
@@ -238,6 +238,7 @@ class DiagnosticoDB(Base):
     validacion_json    = Column(Text, nullable=True)
     orquestador_json   = Column(Text, nullable=True)
     madurez_json       = Column(Text, nullable=True)
+    cuestionario_json  = Column(Text, nullable=True)
 
     generated_at = Column(DateTime, default=now, nullable=False)
     updated_at   = Column(DateTime, default=now, onupdate=now, nullable=False)

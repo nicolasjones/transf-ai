@@ -2,7 +2,7 @@
 app/api/v1/endpoints/chat.py — RAG chat sobre transcripciones
 """
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -26,47 +26,83 @@ async def chat(
     proyecto_id: str,
     body: ChatRequest,
     request: Request,
+    response: Response,
     current_user: UserDB = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     proj_repo = ProjectRepository(db)
-    if not proj_repo.get_by_id(proyecto_id, current_user.id):
+    proyecto = proj_repo.get_by_id(proyecto_id, current_user.id)
+    if not proyecto:
         raise HTTPException(status_code=404, detail={"code": "PROJECT_NOT_FOUND", "message": "Proyecto no encontrado."})
 
-    # Buscar en el vector store
+    # 2. Buscar el diagnóstico si existe (para darle contexto estructurado)
+    from app.models.db import DiagnosticoDB
+    diagnostico = db.query(DiagnosticoDB).filter(DiagnosticoDB.proyecto_id == proyecto_id).first()
+
+    # 3. Buscar en el vector store (RAG sobre transcripciones)
     from app.core.vector_store import get_vector_store
-    vs = get_vector_store()
+    try:
+        vs = get_vector_store()
+        fragmentos = await vs.search(
+            query=body.mensaje,
+            k=5,
+            filter_ids=body.transcripcion_ids if body.transcripcion_ids else None,
+        )
+    except Exception as e:
+        # Vector store no disponible o colección vacía — continuar sin fragmentos
+        fragmentos = []
 
-    fragmentos = await vs.search(
-        query=body.mensaje,
-        k=5,
-        filter_ids=body.transcripcion_ids if body.transcripcion_ids else None,
-    )
+    # 4. Generar respuesta con el LLM
+    from app.core.llm import get_llm_provider, LLMError
+    try:
+        llm = get_llm_provider()
+    except ValueError as e:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "LLM_NOT_CONFIGURED", "message": "El proveedor LLM no está configurado. Verificá LLM_PROVIDER y la API key correspondiente."},
+        )
 
-    if not fragmentos:
-        return {
-            "respuesta": "No encontré información relevante sobre eso en las transcripciones del proyecto.",
-            "fuentes": [],
-            "tokens_usados": 0,
-        }
+    transcripciones_context = "\n\n---\n\n".join(fragmentos) if fragmentos else "No se encontraron fragmentos relevantes."
 
-    # Generar respuesta con el LLM
-    from app.core.llm import get_llm_provider
-    llm = get_llm_provider()
+    # Preparar contexto del diagnóstico (manejar campos None)
+    diag_context = "Aún no se ha realizado un diagnóstico completo."
+    if diagnostico:
+        dolores = (diagnostico.dolores_json or "")[:1000]
+        sistemas = (diagnostico.sistemas_json or "")[:1000]
+        iniciativas = (diagnostico.iniciativas_json or "")[:1000]
+        diag_context = f"""
+Dolores detectados: {dolores}...
+Sistemas identificados: {sistemas}...
+Iniciativas propuestas: {iniciativas}...
+        """
 
-    contexto = "\n\n---\n\n".join(fragmentos)
-    system = """Sos un asistente de consultoría que responde preguntas sobre transcripciones de entrevistas empresariales.
-Respondé en español, de forma concisa y citando los fragmentos relevantes.
-Solo usá la información que está en el contexto — no inventes nada."""
+    system = f"""Sos un asistente senior de consultoría de Agenmatica.
+Tu objetivo es ayudar al consultor a analizar el caso del cliente: {proyecto.nombre_cliente} (Industria: {proyecto.industria}).
 
-    user = f"""Pregunta: {body.mensaje}
+Tenés acceso a dos fuentes de información:
+1. Fragmentos de las transcripciones de las entrevistas (RAG).
+2. El diagnóstico preliminar generado por los agentes especializados.
 
-Contexto de las transcripciones:
-{contexto}
+Respondé en español, de forma profesional y concisa. Si la información no está en el contexto, indicalo claramente.
+Cita nombres de sistemas o personas cuando aparezcan en las transcripciones."""
 
-Respondé la pregunta basándote únicamente en el contexto."""
+    user = f"""Pregunta del consultor: {body.mensaje}
 
-    respuesta = await llm.complete(system, user)
+--- CONTEXTO DEL DIAGNÓSTICO ACTUAL ---
+{diag_context}
+
+--- FRAGMENTOS RELEVANTES DE TRANSCRIPCIONES ---
+{transcripciones_context}
+
+Respondé basándote en la información anterior."""
+
+    try:
+        respuesta = await llm.complete(system, user)
+    except LLMError as e:
+        raise HTTPException(
+            status_code=502,
+            detail={"code": "LLM_ERROR", "message": str(e)},
+        )
 
     return {
         "respuesta": respuesta,

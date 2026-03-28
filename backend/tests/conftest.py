@@ -381,10 +381,16 @@ def proyecto_data():
 # ─── HTTP client fixture ──────────────────────────────────────────────────────
 
 @pytest.fixture
-def async_client():
-    """
-    Placeholder - full e2e tests require a running server.
-    Mark these tests as skip until CI has a server.
-    """
-    pytest.skip("async_client requires running server — use 'pytest -m not e2e' to skip")
+async def async_client(db_session):
+    from httpx import AsyncClient, ASGITransport
+    from app.main import app
+    from app.core.database import get_db
+
+    app.dependency_overrides[get_db] = lambda: db_session
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as ac:
+        yield ac
+
+    app.dependency_overrides.clear()
 

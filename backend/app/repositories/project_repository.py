@@ -5,7 +5,7 @@ Data access layer for projects. All DB queries live here.
 
 from sqlalchemy.orm import Session
 from app.models.db import ProyectoDB, ProyectoEstadoDB
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 class ProjectRepository:
@@ -71,7 +71,7 @@ class ProjectRepository:
         for key, value in kwargs.items():
             if hasattr(proyecto, key) and key not in ("id", "user_id", "created_at"):
                 setattr(proyecto, key, value)
-        proyecto.updated_at = datetime.utcnow()
+        proyecto.updated_at = datetime.now(timezone.utc)
         self.db.commit()
         self.db.refresh(proyecto)
         return proyecto
@@ -81,6 +81,6 @@ class ProjectRepository:
         if not proyecto:
             return False
         proyecto.estado = ProyectoEstadoDB.archivado
-        proyecto.updated_at = datetime.utcnow()
+        proyecto.updated_at = datetime.now(timezone.utc)
         self.db.commit()
         return True

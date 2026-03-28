@@ -2,7 +2,7 @@
 app/api/v1/endpoints/transcriptions.py
 """
 
-from fastapi import APIRouter, Depends, HTTPException, Request, BackgroundTasks
+from fastapi import APIRouter, Depends, HTTPException, Request, BackgroundTasks, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from typing import Optional
@@ -58,6 +58,7 @@ async def ingest_transcription(
     proyecto_id: str,
     body: IngestRequest,
     request: Request,
+    response: Response,
     background_tasks: BackgroundTasks,
     current_user: UserDB = Depends(get_current_user),
     db: Session = Depends(get_db),

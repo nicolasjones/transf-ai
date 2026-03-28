@@ -4,7 +4,7 @@
 
 import axios, { AxiosInstance, AxiosError } from 'axios'
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1'
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001/api/v1'
 
 const http: AxiosInstance = axios.create({
   baseURL: BASE_URL,
@@ -97,7 +97,7 @@ export interface Job {
 export const pipeline = {
   run: async (projectId: string, data?: { transcripcion_ids?: string[]; agentes?: string[] }) =>
     (await http.post(`/projects/${projectId}/run`, data || {})).data as Job,
-  getJob: async (jobId: string) => (await http.get(`/jobs/${jobId}`)).data as Job,
+  getJob: async (jobId: string) => (await http.get(`/projects/jobs/${jobId}`)).data as Job,
 }
 
 export const diagnosis = {
@@ -122,7 +122,7 @@ export const questions = {
 
 export const chat = {
   send: async (projectId: string, mensaje: string, transcripcionIds?: string[]) =>
-    (await http.post(`/projects/${projectId}/chat`, { mensaje, transcripcion_ids: transcripcionIds || [] })).data as
+    (await http.post(`/projects/${projectId}/chat`, { mensaje, transcripcion_ids: transcripcionIds || [] }, { timeout: 120000 })).data as
       { respuesta: string; fuentes: Array<{ fragmento: string; relevancia: number }>; tokens_usados: number },
 }
 
@@ -134,10 +134,27 @@ export const exportApi = {
     (await http.post(`/projects/${projectId}/export`, { artefacto, formato, destinatario }, { responseType: 'blob' })).data as Blob,
 }
 
-export function createJobWebSocket(jobId: string, onMessage: (data: any) => void): WebSocket {
-  const wsBase = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1')
+export interface WebSocketHandlers {
+  onProgress?: (fase: string, porcentaje: number, agente?: string) => void
+  onCompleted?: (tokens: number) => void
+  onError?: (msg: string) => void
+}
+
+export function createJobWebSocket(jobId: string, handlers: WebSocketHandlers): WebSocket {
+  const wsBase = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001/api/v1')
     .replace('http://', 'ws://').replace('https://', 'wss://').replace('/api/v1', '')
   const ws = new WebSocket(`${wsBase}/ws/jobs/${jobId}`)
-  ws.onmessage = (e) => { try { onMessage(JSON.parse(e.data)) } catch {} }
+  
+  ws.onmessage = (e) => {
+    try {
+      const data = JSON.parse(e.data)
+      if (data.type === 'progress') handlers.onProgress?.(data.fase, data.porcentaje, data.agente)
+      if (data.type === 'completed') handlers.onCompleted?.(data.tokens_consumidos)
+      if (data.type === 'error') handlers.onError?.(data.message)
+    } catch (err) {
+      console.error('WS Error:', err)
+    }
+  }
+  
   return ws
 }

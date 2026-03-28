@@ -26,11 +26,14 @@ async def get_current_user(
         headers={"WWW-Authenticate": "Bearer"},
     )
     try:
+        print(f"DEBUG AUTH: Payload recibido: {credentials.credentials[:10]}...")
         payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM])
         user_id: str = payload.get("sub")
         if user_id is None:
+            print("DEBUG AUTH: user_id (sub) es None")
             raise credentials_exception
-    except JWTError:
+    except Exception as e:
+        print(f"DEBUG AUTH: Error total: {str(e)}")
         raise credentials_exception
 
     user = db.query(UserDB).filter(UserDB.id == user_id, UserDB.is_active == True).first()

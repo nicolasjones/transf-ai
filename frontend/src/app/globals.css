@@ -4,7 +4,7 @@
 
 @layer base {
   * { box-sizing: border-box; }
-  body { font-family: 'Inter', system-ui, sans-serif; }
+  body { font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif; }
 }
 
 @layer components {

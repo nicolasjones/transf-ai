@@ -39,6 +39,7 @@ async def export_artifact(
     proyecto_id: str,
     body: ExportRequest,
     request: Request,
+    response: Response,
     current_user: UserDB = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):

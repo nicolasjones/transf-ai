@@ -3,32 +3,57 @@ app/utils/models.py — Modelos Pydantic para todos los outputs del pipeline.
 Cada agente devuelve un objeto tipado — nunca strings sueltos.
 """
 
+import unicodedata
 from pydantic import BaseModel, Field
 from typing import Optional
 from enum import Enum
 
 
+def _normalize(s: str) -> str:
+    """Quita acentos y convierte a minúsculas para comparación flexible."""
+    return unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode().lower().strip()
+
+
+class _FlexEnum(str, Enum):
+    """
+    Enum base con matching flexible:
+    - case-insensitive
+    - accent-insensitive  (Tecnologia == Tecnología)
+    - name-insensitive    (TECNOLOGIA == Tecnología)
+    Llamado automáticamente por Pydantic cuando no encuentra match exacto.
+    """
+    @classmethod
+    def _missing_(cls, value):
+        if not isinstance(value, str):
+            return None
+        v = _normalize(value)
+        for member in cls:
+            if _normalize(member.value) == v or _normalize(member.name) == v:
+                return member
+        return None
+
+
 # ─── Enums ────────────────────────────────────────────────────────────────────
 
-class Cuadrante(str, Enum):
+class Cuadrante(_FlexEnum):
     PERSONA     = "Persona"
     PROCESO     = "Proceso"
     TECNOLOGIA  = "Tecnología"
     DATOS       = "Datos"
 
-class Severidad(str, Enum):
+class Severidad(_FlexEnum):
     ALTA  = "Alta"
     MEDIA = "Media"
     BAJA  = "Baja"
 
-class Confianza(str, Enum):
+class Confianza(_FlexEnum):
     CONFIRMADO     = "Confirmado"
     PROBABLE       = "Probable"
     INFERIDO       = "Inferido"
     ESPECULATIVO   = "Especulativo"
     CONTRADICTORIO = "Contradictorio"
 
-class TipoSolucion(str, Enum):
+class TipoSolucion(_FlexEnum):
     RPA         = "RPA"
     INTEGRACION = "Integración/API"
     DESARROLLO  = "Desarrollo a medida"
@@ -36,7 +61,7 @@ class TipoSolucion(str, Enum):
     REPORTING   = "Power BI / Reporting"
     CHANGE_MGMT = "Change Management"
 
-class DisposicionCambio(str, Enum):
+class DisposicionCambio(_FlexEnum):
     ALTA  = "Alta"
     MEDIA = "Media"
     BAJA  = "Baja"

@@ -8,6 +8,7 @@ python-multipart==0.0.9
 # ─── Autenticación ───────────────────────────────────────────────────────────
 python-jose[cryptography]==3.3.0
 passlib[bcrypt]==1.7.4
+bcrypt==4.0.1
 google-auth==2.35.0
 
 # ─── Rate limiting ────────────────────────────────────────────────────────────
@@ -20,7 +21,7 @@ alembic==1.13.3
 # ─── Vector store ────────────────────────────────────────────────────────────
 chromadb==0.5.17          # Dev
 pgvector==0.3.3           # Prod (PostgreSQL extension)
-psycopg2-binary==2.9.9    # Prod (PostgreSQL driver)
+psycopg2-binary>=2.9.9    # Prod (PostgreSQL driver)
 
 # ─── LLM Providers ───────────────────────────────────────────────────────────
 anthropic==0.40.0
@@ -36,6 +37,7 @@ flower==2.0.1             # UI de monitoreo de Celery
 
 # ─── Validación y modelos ────────────────────────────────────────────────────
 pydantic[email]==2.10.0
+email-validator>=2.0.0
 pydantic-settings==2.6.0
 
 # ─── Export de documentos ────────────────────────────────────────────────────

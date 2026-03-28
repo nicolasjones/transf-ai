@@ -15,7 +15,7 @@ import json
 import os
 import asyncio
 import structlog
-from datetime import datetime
+from datetime import datetime, timezone
 from celery import Celery
 from celery.utils.log import get_task_logger
 
@@ -98,23 +98,27 @@ def run_pipeline_task(
     transcripcion_ids: list[str],
     agentes: list[str],
 ):
+    return execute_pipeline(job_id, proyecto_id, user_id, transcripcion_ids, agentes)
+
+
+def execute_pipeline(
+    job_id: str,
+    proyecto_id: str,
+    user_id: str,
+    transcripcion_ids: list[str],
+    agentes: list[str],
+):
     """
-    Celery task que corre el pipeline completo.
-    Se ejecuta en un worker separado del servidor HTTP.
+    Función core que corre el pipeline completo.
+    Puede ser llamada vía Celery o BackgroundTasks.
     """
     import redis as redis_lib
-    from sqlalchemy import create_engine
-    from sqlalchemy.orm import sessionmaker
-    from app.models.db import JobEstadoDB, ProyectoDB, DiagnosticoDB, TranscripcionDB
+    from app.core.database import SessionLocal
+    from app.models.db import JobEstadoDB, ProyectoDB, DiagnosticoDB, TranscripcionDB, PreguntaDB
 
     redis_client = redis_lib.from_url(os.getenv("REDIS_URL", "redis://localhost:6379/0"))
 
-    # Sesión de DB para el worker (no se puede compartir con el servidor)
-    engine = create_engine(
-        os.getenv("DATABASE_URL", "sqlite:///./transf_ai_dev.db"),
-        connect_args={"check_same_thread": False} if "sqlite" in os.getenv("DATABASE_URL", "") else {},
-    )
-    SessionLocal = sessionmaker(bind=engine)
+    # Sesión de DB para el worker local a este thread
     db = SessionLocal()
 
     log = logger.bind(job_id=job_id, proyecto_id=proyecto_id)
@@ -207,18 +211,28 @@ def run_pipeline_task(
         )
         pipeline.setup(contexto, texto_completo)
 
+        # ── Cargar cuestionario previo si existe ────────────────────────
+        preguntas_db = db.query(PreguntaDB).filter(PreguntaDB.proyecto_id == proyecto_id).all()
+        cuestionario_data = [
+            {"id": p.id, "texto": p.texto, "area": p.area}
+            for p in preguntas_db
+        ] if preguntas_db else None
+
         import time
         start_time = time.time()
 
         # Correr el pipeline de forma sincrónica en el worker
-        # (asyncio.run porque Celery es síncrono)
-        state = asyncio.run(pipeline.run_all())
+        state = asyncio.run(pipeline.run_all(cuestionario_previo=cuestionario_data))
 
         elapsed_ms = int((time.time() - start_time) * 1000)
         log.info("pipeline_completed", elapsed_ms=elapsed_ms, errors=len(state.errores))
 
         # ── Guardar resultados en la DB ───────────────────────────────────
         progress("Guardando resultados...", 97)
+
+        # Renueva la conexión DB — puede estar stale tras 5-10 min de pipeline LLM
+        db.close()
+        db = SessionLocal()
 
         diagnostico = db.query(DiagnosticoDB).filter(
             DiagnosticoDB.proyecto_id == proyecto_id
@@ -246,8 +260,22 @@ def run_pipeline_task(
             diagnostico.validacion_json = state.validador.model_dump_json()
         if state.orquestador:
             diagnostico.orquestador_json = state.orquestador.model_dump_json()
+        if state.madurez:
+            diagnostico.madurez_json = state.madurez.model_dump_json()
+        if state.cuestionario:
+            diagnostico.cuestionario_json = state.cuestionario.model_dump_json()
 
-        diagnostico.generated_at = datetime.utcnow()
+            # Actualizar tabla de preguntas individualmente
+            respuestas_map = {r.pregunta_id: r for r in state.cuestionario.respuestas}
+            for p_db in preguntas_db:
+                if p_db.id in respuestas_map:
+                    resp = respuestas_map[p_db.id]
+                    p_db.respondida = (resp.estado == "respondida")
+                    p_db.respuesta_extraida = resp.respuesta_extraida
+                    p_db.cita_textual = resp.cita_textual
+                    p_db.confianza_respuesta = resp.confianza.value if resp.confianza else None
+
+        diagnostico.generated_at = datetime.now(timezone.utc)
         db.commit()
 
         # ── Finalizar el job ─────────────────────────────────────────────
@@ -256,12 +284,15 @@ def run_pipeline_task(
             estado=JobEstadoDB.completado,
             progreso=100,
             fase_actual="Diagnóstico completado",
-            completed_at=datetime.utcnow(),
+            completed_at=datetime.now(timezone.utc),
             tokens_consumidos=state.tokens_consumidos,
         )
 
-        # Actualizar estado del proyecto
-        proyecto.estado = "completado"
+        # Actualizar estado del proyecto — re-query desde la sesión actual
+        # (el objeto anterior quedó detachado al renovar la sesión)
+        proyecto_final = db.query(ProyectoDB).filter(ProyectoDB.id == proyecto_id).first()
+        if proyecto_final:
+            proyecto_final.estado = "completado"
         db.commit()
 
         publish_progress(redis_client, job_id, {
@@ -276,16 +307,31 @@ def run_pipeline_task(
     except Exception as exc:
         log.error("pipeline_task_failed", error=str(exc), exc_info=True)
 
-        update_job_db(
-            db, job_id,
-            estado=JobEstadoDB.fallido,
-            error_message=str(exc)[:1000],
-            completed_at=datetime.utcnow(),
-        )
+        # Detectar si el error es por rate limit agotado
+        from app.core.llm import RateLimitError
+        is_rate_limit = isinstance(exc, RateLimitError)
+        error_message = str(exc)[:1000]
+        if is_rate_limit:
+            error_message = "[RATE_LIMIT_EXHAUSTED] " + error_message
 
+        # Usar una sesión fresca para el update de error — la sesión principal
+        # puede estar en estado inválido si el error fue durante un commit.
+        try:
+            with SessionLocal() as error_db:
+                update_job_db(
+                    error_db, job_id,
+                    estado=JobEstadoDB.fallido,
+                    error_message=error_message,
+                    completed_at=datetime.now(timezone.utc),
+                )
+        except Exception as db_exc:
+            log.error("pipeline_error_db_update_failed", error=str(db_exc))
+
+        # Siempre publicar el error en Redis aunque falle el DB update
         publish_progress(redis_client, job_id, {
             "type": "error",
-            "message": str(exc)[:200],
+            "message": error_message[:200],
+            "rate_limit": is_rate_limit,
         })
 
         raise

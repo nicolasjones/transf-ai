@@ -205,6 +205,9 @@ SECURITY_HEADERS = {
 
 async def add_security_headers(request: Request, call_next: Callable) -> Response:
     """Middleware que agrega headers de seguridad a todas las respuestas."""
+    if request.scope.get("type") == "websocket":
+        return await call_next(request)
+
     response = await call_next(request)
     for header, value in SECURITY_HEADERS.items():
         response.headers[header] = value
